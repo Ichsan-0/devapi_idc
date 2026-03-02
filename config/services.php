@@ -34,5 +34,10 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+    'sevima' => [
+        'base_url' => env('SEVIMA_BASE_URL'),
+        'app_key' => env('SEVIMA_APP_KEY'),
+        'app_secret' => env('SEVIMA_APP_SECRET'),
+    ],
 
 ];

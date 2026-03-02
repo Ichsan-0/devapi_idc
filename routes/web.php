@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\MahasiswaAPIController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\AdminKecamatanController;
 use App\Http\Controllers\Admin\AdminSekolahController;
@@ -48,6 +49,9 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Maatwebsite\Excel\Row;
+
+
+Route::get('/test-api-mahasiswa', [MahasiswaAPIController::class, 'index']);
 
 Route::middleware(['auth', 'opt-sekolah'])->group(function () {
     Route::get('/operator-sekolah/dashboard', [OpratorSekolahController::class, 'index']);
@@ -121,6 +125,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/classroom-ppl/student-score', [AdminClassroomController::class, 'nilaiPPL']);
 
     // Data
+    Route::get('/admin/data/mahasiswa-api', [MahasiswaAPIController::class, 'index'])->name('admin.data.mahasiswa-api');
     Route::get('/admin/daftarprodi', [ProdiController::class, 'show'])->name("admin.daftarprodi");
     Route::get('/admin/prodi/add', [ProdiController::class, 'add'])->name('admin.prodi.add');
     Route::get('/admin/prodi/import', [ProdiController::class, 'import'])->name("admin.prodi.import");
