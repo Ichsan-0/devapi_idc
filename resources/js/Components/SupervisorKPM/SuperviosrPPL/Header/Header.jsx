@@ -1,9 +1,12 @@
-import React from "react";
+import React, { useContext } from "react";
 import DropdownUser from "./DropdownUser";
 import { Link } from "@inertiajs/react";
 import LogoIcon from "../../../../../../public/images/logo/Lambang_UIN_Ar-Raniry.png";
+import { SekolahContext } from "@/Context/SekolahContext";
 
 const Header = ({ sidebarOpen, setSidebarOpen }) => {
+    const { searchKey, setSearchKey } = useContext(SekolahContext);
+
     return (
         <header className="sticky top-0 z-999 flex w-full bg-white drop-shadow-1 dark:bg-boxdark dark:drop-shadow-none">
             <div className="flex flex-grow items-center justify-between px-4 py-4 shadow-2 md:px-6 2xl:px-11">
@@ -58,11 +61,10 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
 
                 <div className="hidden sm:block">
                     <form
-                        action="https://formbold.com/s/unique_form_id"
-                        method="POST"
+                        onSubmit={(e) => e.preventDefault()}
                     >
                         <div className="relative">
-                            <button className="absolute left-0 top-1/2 -translate-y-1/2">
+                            <button className="absolute left-0 top-1/2 -translate-y-1/2" type="button">
                                 <svg
                                     className="fill-body hover:fill-primary dark:fill-bodydark dark:hover:fill-primary"
                                     width="20"
@@ -88,6 +90,8 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
 
                             <input
                                 type="text"
+                                value={searchKey}
+                                onChange={(e) => setSearchKey(e.target.value)}
                                 placeholder="Type to search..."
                                 className="w-full bg-transparent pl-9 pr-4 text-black dark:text-white xl:w-125 border-0 focus:outline-none focus:ring-0 focus:border-transparent hover:outline-none hover:ring-0"
                             />

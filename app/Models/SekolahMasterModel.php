@@ -9,7 +9,7 @@ class SekolahMasterModel extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'province', 'regency', 'sub_district', 'village'];
+    protected $fillable = ['name', 'province', 'regency', 'sub_district', 'village', 'latitude', 'longitude'];
 
     protected $table = 'sekolah_master';
 

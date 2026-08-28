@@ -553,7 +553,7 @@ const TempatPPLTable = () => {
                                     className="px-5 py-3 min-w-60 text-xs cursor-pointer font-medium text-gray-500"
                                     onClick={() => sortBy("name")}
                                 >
-                                    Nama {sortIcon("name")}
+                                    Nama Sekolah {sortIcon("name")}
                                 </th>
                                 <th
                                     rowSpan={2}

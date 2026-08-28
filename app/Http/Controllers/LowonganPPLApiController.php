@@ -11,37 +11,42 @@ class LowonganPPLApiController extends Controller
 
     public function getVacancies(Request $request)
     {
+        $user = \Illuminate\Support\Facades\Auth::user();
+        $mahasiswa = null;
+        if ($user && $user->role === 'user') {
+            $mahasiswa = \App\Models\Mahasiswa::where('nim', $user->username)->first();
+        }
+
+        $lat = $mahasiswa ? $mahasiswa->latitude : null;
+        $lng = $mahasiswa ? $mahasiswa->longitude : null;
+
+        $selects = [
+            "lppl.id as id_ppl",
+            "lppl.id_prodi",
+            'lppl.quota',
+            "st.name as nama_sekolah",
+            "st.regency",
+            "st.sub_district",
+            "st.village",
+            "lppl.name as nama_lowongan",
+            "pt.name as nama_prodi",
+            DB::raw("(SELECT COUNT(*) FROM lamaran_ppl_tbl AS lpt WHERE lpt.status = 'accepted' AND lpt.id_lowongan_ppl = lppl.id) AS terisi")
+        ];
 
         $data = DB::table('lowongan_ppl_tbl as lppl')
-            ->join('lamaran_ppl_tbl as lpt', 'lpt.id_lowongan_ppl', '=', 'lppl.id')
             ->join('sekolah_tbl as st', 'lppl.id_sekolah', '=', 'st.id')
-            ->select(
-                "lppl.id as id_ppl",
-                "lppl.id_prodi",
-                'lppl.quota',
-                "st.name as nama_sekolah",
-                "st.regency",
-                "st.sub_district",
-                "st.village",
-                "lppl.name as nama_lowongan",
-                "lpt.id_lowongan_ppl",
-                "lpt.status",
-                DB::raw('COUNT(lpt.id) as terisi')
-            )
-            ->where('lpt.status', 'accepted')
-            ->groupBy(
-                "lppl.id",
-                "lppl.id_prodi",
-                'lppl.quota',
-                "st.name",
-                "st.regency",
-                "st.sub_district",
-                "st.village",
-                "lppl.name",
-                "lpt.id_lowongan_ppl",
-                "lpt.status"
-            );
+            ->leftJoin('sekolah_master as sm', 'st.id_sekolah', '=', 'sm.id')
+            ->join('prodi_tbl as pt', 'lppl.id_prodi', '=', 'pt.id');
 
+        if ($lat && $lng) {
+            $haversine = "(6371 * acos(cos(radians($lat)) * cos(radians(sm.latitude)) * cos(radians(sm.longitude) - radians($lng)) + sin(radians($lat)) * sin(radians(sm.latitude))))";
+            $selects[] = DB::raw("{$haversine} AS distance");
+            $data->orderByRaw("COALESCE({$haversine}, 999999) ASC");
+        } else {
+            $data->orderBy('lppl.id', 'desc');
+        }
+
+        $data->select($selects);
 
         if ($request->has('search') && !empty($request->search)) {
             $data->where(function ($q) use ($request) {
@@ -50,13 +55,22 @@ class LowonganPPLApiController extends Controller
             });
         }
 
-
         if ($request->has('nim') && !empty($request->nim)) {
             $data_mahasiswa = Mahasiswa::where('nim', $request->nim)->first();
-            $data->where('id_prodi', $data_mahasiswa->id_prodi);
+            if ($data_mahasiswa) {
+                $data->where('lppl.id_prodi', $data_mahasiswa->id_prodi);
+            }
         }
-        $data = $data->paginate(10);
+        
+        $paginatedData = $data->paginate(10);
 
-        return response()->json($data);
+        return response()->json([
+            'data' => $paginatedData->items(),
+            'current_page' => $paginatedData->currentPage(),
+            'last_page' => $paginatedData->lastPage(),
+            'total' => $paginatedData->total(),
+            'max_radius' => \App\Models\Data::first()->max_radius_km ?? 10,
+            'has_location' => ($lat && $lng) ? true : false,
+        ]);
     }
 }

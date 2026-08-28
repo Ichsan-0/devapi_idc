@@ -132,7 +132,7 @@ const Detail = ({ data, base_url }) => {
                                 <tbody>
                                     <tr>
                                         <td className="pr-3 text-right align-top font-semibold">
-                                            Nama
+                                            Nama Kepsek/Pamong
                                         </td>
                                         <td className="mr-4 text-left align-top">
                                             {data?.name}

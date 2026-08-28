@@ -22,6 +22,8 @@ export const AddTempatKPM = () => {
         sub_district: null,
         qouta: null,
         village: null,
+        latitude: "",
+        longitude: "",
     });
     const [name, setName] = useState(null);
     const [description, setDescription] = useState(null);
@@ -61,9 +63,40 @@ export const AddTempatKPM = () => {
     };
 
     const handleVillageChange = (e, value) => {
-        setData("village", value.kode);
-        setVillage(value.kode);
+        setData("village", value?.kode || null);
+        setVillage(value);
     };
+
+    // Auto Geocoding based on location
+    React.useEffect(() => {
+        const fetchCoordinates = async () => {
+            if (village?.nama && subDistrictData.find(s => s.kode === subDistrict)?.nama && dataKabupaten.find(k => k.kode === regency)?.nama) {
+                const subDistName = subDistrictData.find(s => s.kode === subDistrict).nama;
+                const regencyName = dataKabupaten.find(k => k.kode === regency).nama;
+                const addressStr = `${village.nama}, ${subDistName}, ${regencyName}, Aceh, Indonesia`;
+                
+                try {
+                    const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(addressStr)}`);
+                    const results = await response.json();
+                    if (results && results.length > 0) {
+                        setData(prev => ({
+                            ...prev,
+                            latitude: results[0].lat,
+                            longitude: results[0].lon
+                        }));
+                    }
+                } catch (error) {
+                    console.error("Geocoding error:", error);
+                }
+            }
+        };
+
+        const timeoutId = setTimeout(() => {
+            fetchCoordinates();
+        }, 1000);
+
+        return () => clearTimeout(timeoutId);
+    }, [village, subDistrict, regency]);
 
     const onSubmit = (e) => {
         e.preventDefault();
@@ -174,6 +207,34 @@ export const AddTempatKPM = () => {
                             ></Autocomplete>
                             {errors.village && (
                                 <InputError message={errors.village} />
+                            )}
+                        </div>
+                        <div className="flex flex-col w-full">
+                            <TextField
+                                id="latitude"
+                                type="text"
+                                value={data.latitude}
+                                label="Latitude (Opsional / Otomatis)"
+                                placeholder="-5.xxxx"
+                                sx={{ width: "100%" }}
+                                onChange={(e) => setData("latitude", e.target.value)}
+                            ></TextField>
+                            {errors.latitude && (
+                                <InputError message={errors.latitude}></InputError>
+                            )}
+                        </div>
+                        <div className="flex flex-col w-full">
+                            <TextField
+                                id="longitude"
+                                type="text"
+                                value={data.longitude}
+                                label="Longitude (Opsional / Otomatis)"
+                                placeholder="95.xxxx"
+                                sx={{ width: "100%" }}
+                                onChange={(e) => setData("longitude", e.target.value)}
+                            ></TextField>
+                            {errors.longitude && (
+                                <InputError message={errors.longitude}></InputError>
                             )}
                         </div>
                     </div>

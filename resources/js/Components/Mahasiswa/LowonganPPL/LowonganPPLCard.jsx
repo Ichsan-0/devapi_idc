@@ -3,22 +3,35 @@ import { Button } from "@mui/material";
 import React from "react";
 import { FaBuilding } from "react-icons/fa6";
 
-const LowonganPPLCard = ({ppl, index, locationDetails}) => {
+const LowonganPPLCard = ({ppl, index, locationDetails, maxRadius}) => {
     return (
         <div
             key={`${ppl.id} - ${index}`}
             className="flex w-full bg-white ring-1 ring-gray-200 rounded-md py-5 px-3"
         >
-            <div className="flex w-full justify-between items-end">
+            <div className="flex w-full justify-between items-start">
                 <div className="flex w-full flex-col">
-                    <p className="font-bold">{ppl?.nama_sekolah}</p>
-                    <div className="flex flex-row gap-x-2 items-center">
-                        <FaBuilding />
-
-                        <span>{ppl?.nama_lowongan}</span>
+                    <div className="flex flex-row gap-x-2 items-start text-sm text-gray-600">
+                        <FaBuilding className="text-primary mt-1 shrink-0" />
+                        <div className="flex flex-col">
+                            <span className="font-semibold text-gray-800">
+                                {/* {ppl?.nama_prodi ? `PPL ${ppl.nama_prodi}` : ppl?.nama_lowongan} */}
+                                {ppl?.nama_lowongan}
+                            </span>
+                            <span className="text-gray-600">
+                                {ppl?.nama_sekolah}
+                            </span>
+                    <p className="text-xs text-gray-500">{locationDetails}</p>
+                        </div>
                     </div>
-                    <p className="text-gray-500">{locationDetails}</p>
-                    <div className="flex flex-row gap-x-2 w-full">
+
+                    {ppl?.distance !== undefined && ppl?.distance !== null && (
+                        <p className="text-xs font-medium text-primary mt-1">
+                            Jarak dari lokasi Anda: <span className="font-bold">{parseFloat(ppl.distance).toFixed(1)} KM</span>
+                        </p>
+                    )}
+
+                    <div className="flex flex-row gap-x-2 w-full mt-3">
                         <p className="flex px-2 py-1 w-fit  rounded-md bg-tertiary/30 text-tertiary ">
                             Kuota{" "}
                             <span className="font-bold  ml-2">
@@ -41,7 +54,7 @@ const LowonganPPLCard = ({ppl, index, locationDetails}) => {
                         onClick={(e) => {
                             e.preventDefault();
 
-                            router.visit(`/lowonganppl/detail/${ppl.id}`);
+                            router.visit(`/ppl-vacancies/detail/${ppl.id_ppl}`);
                         }}
                         sx={{
                             color: "white",

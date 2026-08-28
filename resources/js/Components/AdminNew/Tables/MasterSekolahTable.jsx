@@ -55,6 +55,8 @@ const MasterSekolahTable = () => {
         regency: "",
         sub_district: "",
         village: "",
+        latitude: "",
+        longitude: "",
     });
 
     const sortIcon = (key) =>
@@ -87,6 +89,8 @@ const MasterSekolahTable = () => {
             payload.append("regency", formData.regency);
             payload.append("sub_district", formData.sub_district);
             payload.append("village", formData.village);
+            payload.append("latitude", formData.latitude || "");
+            payload.append("longitude", formData.longitude || "");
 
             await axios.post(
                 `${config.base_url}/api/admin/data/master-sekolah`,
@@ -188,6 +192,35 @@ const MasterSekolahTable = () => {
     useEffect(() => {
         getGelombangData();
     }, []);
+
+    // Auto Geocoding based on location
+    useEffect(() => {
+        const fetchCoordinates = async () => {
+            if (village?.nama && subDistrict?.nama && regency?.nama) {
+                const addressStr = `${village.nama}, ${subDistrict.nama}, ${regency.nama}, Aceh, Indonesia`;
+                
+                try {
+                    const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(addressStr)}`);
+                    const results = await response.json();
+                    if (results && results.length > 0) {
+                        setFormData(prev => ({
+                            ...prev,
+                            latitude: results[0].lat,
+                            longitude: results[0].lon
+                        }));
+                    }
+                } catch (error) {
+                    console.error("Geocoding error:", error);
+                }
+            }
+        };
+
+        const timeoutId = setTimeout(() => {
+            fetchCoordinates();
+        }, 1000);
+
+        return () => clearTimeout(timeoutId);
+    }, [village, subDistrict, regency]);
     const handleInputChange = (e) => {
         setFormData((prev) => ({
             ...prev,
@@ -627,6 +660,28 @@ const MasterSekolahTable = () => {
                                                 message={errors.regency}
                                             />
                                         )} */}
+                                    </div>
+                                    <div className="flex flex-col w-full">
+                                        <TextField
+                                            id="latitude"
+                                            type="text"
+                                            value={formData.latitude || ""}
+                                            label="Latitude (Opsional / Otomatis)"
+                                            placeholder="-5.xxxx"
+                                            sx={{ width: "100%" }}
+                                            onChange={(e) => setFormData({ ...formData, latitude: e.target.value })}
+                                        ></TextField>
+                                    </div>
+                                    <div className="flex flex-col w-full">
+                                        <TextField
+                                            id="longitude"
+                                            type="text"
+                                            value={formData.longitude || ""}
+                                            label="Longitude (Opsional / Otomatis)"
+                                            placeholder="95.xxxx"
+                                            sx={{ width: "100%" }}
+                                            onChange={(e) => setFormData({ ...formData, longitude: e.target.value })}
+                                        ></TextField>
                                     </div>
 
                                     {/* <div className="col-span-2">

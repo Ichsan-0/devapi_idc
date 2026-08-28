@@ -9,7 +9,7 @@ import MasterSekolahViewSkeleton from "@/Components/AdminNew/MasterSekolahViewSk
 import axios from "axios";
 import { config } from "@/config/config";
 import { useEffect } from "react";
-import { desa, kabupaten, kecamatan } from "daftar-wilayah-indonesia";
+import { desa, kabupaten, kecamatan, provinsi } from "daftar-wilayah-indonesia";
 import LoaderOnButton from "@/Components/LoaderOnButtn";
 import { getMappingStatus } from "@/Utils/utils";
 
@@ -70,11 +70,13 @@ export default function DetailStudent({ id, base_url }) {
             );
 
             const data = response.data.data;
-            setFormData(data);
-            setOriginalFormData(data);
-            
-            // Load wilayah data
-            await loadWilayahData(data);
+            if (data) {
+                setFormData(data);
+                setOriginalFormData(data);
+                
+                // Load wilayah data
+                await loadWilayahData(data);
+            }
             
         } catch (error) {
             console.error("Error fetching data:", error);
@@ -317,7 +319,7 @@ export default function DetailStudent({ id, base_url }) {
                                                     Provinsi
                                                 </p>
                                                 <p className="text-sm text-gray-800 dark:text-white/90">
-                                                    {getNamaWilayah(formData?.provinsi_asal, kabupaten("11"))}
+                                                    {getNamaWilayah(formData?.provinsi_asal, provinsi())}
                                                 </p>
                                             </div>
                                             <div>
@@ -358,7 +360,7 @@ export default function DetailStudent({ id, base_url }) {
                                                     Provinsi
                                                 </p>
                                                 <p className="text-sm text-gray-800 dark:text-white/90">
-                                                    {getNamaWilayah(formData?.provinsi_sekarang, kabupaten("11"))}
+                                                    {getNamaWilayah(formData?.provinsi_sekarang, provinsi())}
                                                 </p>
                                             </div>
                                             <div>

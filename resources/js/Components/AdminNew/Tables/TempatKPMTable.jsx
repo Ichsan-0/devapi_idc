@@ -447,7 +447,7 @@ const TempatKPMTable = () => {
                             value={searchInput}
                             onChange={handleSearchChange}
                         />
-                        <Button onClick={openModal}>Tambah</Button>
+                        <Button onClick={openModal}>Lamaran</Button>
                     </div>
                 </div>
                 <div className="w-full max-h-[500px] overflow-auto">

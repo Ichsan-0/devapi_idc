@@ -21,10 +21,13 @@ class ClassroomPPLController extends Controller
 {
     public function index($id)
     {
-
+        $sekolah = Sekolah::find($id);
 
         return Inertia::render('SupervisorKPM/PenilaianPPL/ListMahasiswa', [
-            'data' => ['id_sekolah' => $id,],
+            'data' => [
+                'id_sekolah' => $id,
+                'nama_sekolah' => $sekolah ? $sekolah->name : 'Detail Mahasiswa PPL',
+            ],
             'base_url' => url('/')
         ]);
     }
@@ -51,6 +54,12 @@ class ClassroomPPLController extends Controller
                 )
                 ->where('lamaran_ppl_tbl.status', 'accepted')
                 ->where('l_ppl.id_sekolah', $request->id_sekolah)
+                ->when($request->search_key, function ($query) use ($request) {
+                    $query->where(function ($q) use ($request) {
+                        $q->where('us.name', 'like', '%' . $request->search_key . '%')
+                            ->orWhere('lamaran_ppl_tbl.username_mahasiswa', 'like', '%' . $request->search_key . '%');
+                    });
+                })
                 ->get();
             return response()->json(
                 ['success' => true, 'data' => $data]

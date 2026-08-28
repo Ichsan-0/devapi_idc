@@ -329,7 +329,7 @@ const List = ({ daftarprodi, flash, message, base_url }) => {
                                                 scope="col"
                                                 className="px-4 py-3"
                                             >
-                                                Name
+                                                Nama Kepsek/Pamong
                                             </th>
                                             <th
                                                 scope="col"

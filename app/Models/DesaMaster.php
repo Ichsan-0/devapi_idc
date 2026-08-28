@@ -11,7 +11,7 @@ class DesaMaster extends Model
 
     protected $table = 'master_desa_tbl';
 
-    protected $fillable = ['name', 'description', 'regency', 'sub_district', 'village'];
+    protected $fillable = ['name', 'description', 'regency', 'sub_district', 'village', 'latitude', 'longitude'];
 
 
 }

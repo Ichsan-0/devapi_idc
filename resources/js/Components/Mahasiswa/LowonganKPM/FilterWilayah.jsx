@@ -11,6 +11,7 @@ export default function FilterWilayah({
     onSubDistrictChange,
     onVillageChange,
     onFilterClick,
+    extraActions,
 }) {
     return (
         <div className="flex flex-col gap-3">
@@ -95,11 +96,13 @@ export default function FilterWilayah({
                     )}
                 />
             </div>
-            <div className="self-end">
+            <div className="self-end flex items-center gap-2">
+                {extraActions}
                 <Button
                     onClick={onFilterClick}
                     variant="contained"
                     disableElevation
+                    sx={{ py: 1, px: 3, textTransform: "none", fontWeight: 600 }}
                 >
                     Filter
                 </Button>

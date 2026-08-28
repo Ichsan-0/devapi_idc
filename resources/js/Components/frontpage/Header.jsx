@@ -8,7 +8,7 @@ import {
     Typography,
 } from "@mui/material";
 import React from "react";
-import { Link, router } from "@inertiajs/react";
+import { Link, router, usePage } from "@inertiajs/react";
 import avatar from "../../../../public/assets/user.png";
 import { IoNotificationsOutline } from "react-icons/io5";
 import NotificationDropdown from "../Mahasiswa/NotificationDropdown";
@@ -16,6 +16,7 @@ import NotificationDropdown from "../Mahasiswa/NotificationDropdown";
 const settings = ["Profile", "Logout"];
 
 const Header = () => {
+    const { auth } = usePage().props;
     const [anchorElUser, setAnchorElUser] = React.useState(null);
 
     const handleOpenUserMenu = (event) => {
@@ -24,6 +25,7 @@ const Header = () => {
     const handleCloseUserMenu = (e, value) => {
         setAnchorElUser(null);
         if (value === 0) {
+            router.get("/profil");
         } else if (value === 1) {
             router.post("/logout");
         }
@@ -66,7 +68,10 @@ const Header = () => {
                 </div>
 
                 {/* Right Section */}
-                <div className="flex justify-end w-1/3 gap-3">
+                <div className="flex justify-end items-center w-1/3 gap-3">
+                    <span className="text-white sm:block text-sm font-medium">
+                        {auth?.user?.name}
+                    </span>
                     {/* <NotificationDropdown /> */}
                     <Box sx={{ flexGrow: 0 }}>
                         <Tooltip title="Open settings">

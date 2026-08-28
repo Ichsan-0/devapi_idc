@@ -1,18 +1,15 @@
-import React from "react";
-import Sidebar from "@/Components/admin/Sidebar/Sidebar";
-import Header from "@/Components/admin/Header/Header";
+import React, { useState } from "react";
+import { Head, Link, useForm } from "@inertiajs/react";
 import {
-    Autocomplete,
     Breadcrumbs,
     Button,
-    IconButton,
     TextField,
 } from "@mui/material";
-import { kabupaten, kecamatan, desa } from "daftar-wilayah-indonesia";
-import { useState } from "react";
-import { Head, Link, useForm } from "@inertiajs/react";
 import { NavigateNext } from "@mui/icons-material";
 import InputError from "@/Components/InputError";
+
+import AdminLayout from "@/Layouts/Admin/AdminLayout";
+import Card from "@/Components/Card";
 
 export const AddProdi = () => {
     const { data, setData, post, processing, errors } = useForm({
@@ -39,59 +36,61 @@ export const AddProdi = () => {
     };
 
     return (
-        <section className="main flex">
+        <AdminLayout>
             <Head title="Add Prodi" />
-            <div className="sidebarWrapper flex">
-                <Sidebar tabId={2} />
-            </div>
-            <div className="flex ml-72 w-full flex-col">
-                <Header></Header>
-                <div className="space"></div>
-                <div className="flex flex-col w-full px-3 gap-y-3">
+            <div className="flex flex-col w-full gap-y-4">
+                <div className="mb-2">
                     <Breadcrumbs separator={<NavigateNext fontSize="small" />}>
-                        <Link href="/admin/daftarprodi">Prodi</Link>
-                        <Link>Tambah</Link>
+                        <Link href="/admin/daftarprodi" className="text-blue-600 hover:underline">Prodi</Link>
+                        <span className="text-gray-500">Tambah</span>
                     </Breadcrumbs>
-                    <div className="grid grid-cols-1 md:grid-cols-2 w-full gap-3 ">
-                        <div className="flex flex-col w-full">
-                            <TextField
-                                id="nama"
-                                label="Nama Prodi"
-                                value={name}
-                                onChange={(e) => handleNameChange(e)}
-                                placeholder="Nama Tempat KPM"
-                                sx={{ width: "100%" }}
-                            ></TextField>
-                            {errors.name && (
-                                <InputError message={errors.name}></InputError>
-                            )}
-                        </div>
-                        <div className="flex flex-col w-full">
-                            <TextField
-                                id="kode_prodi"
-                                value={code}
-                                onChange={(e) => handleCodeChange(e)}
-                                label="Kode Prodi"
-                                placeholder="Kode Prodi"
-                                sx={{ width: "100%" }}
-                            ></TextField>
-                            {errors.kode && (
-                                <InputError message={errors.kode}></InputError>
-                            )}
-                        </div>
-                    </div>
-                    <div>
-                        <Button
-                            variant="contained"
-                            onClick={(e) => onSubmit(e)}
-                            disabled={processing}
-                        >
-                            Simpan
-                        </Button>
-                    </div>
                 </div>
+                
+                <Card title="Tambah Program Studi">
+                    <div className="flex flex-col w-full gap-y-4 py-2">
+                        <div className="grid grid-cols-1 md:grid-cols-2 w-full gap-4 ">
+                            <div className="flex flex-col w-full">
+                                <TextField
+                                    id="nama"
+                                    label="Nama Prodi"
+                                    value={name}
+                                    onChange={(e) => handleNameChange(e)}
+                                    placeholder="Nama Prodi"
+                                    fullWidth
+                                />
+                                {errors.name && (
+                                    <InputError message={errors.name} />
+                                )}
+                            </div>
+                            <div className="flex flex-col w-full">
+                                <TextField
+                                    id="kode_prodi"
+                                    value={code}
+                                    onChange={(e) => handleCodeChange(e)}
+                                    label="Kode Prodi"
+                                    placeholder="Kode Prodi"
+                                    fullWidth
+                                />
+                                {errors.kode && (
+                                    <InputError message={errors.kode} />
+                                )}
+                            </div>
+                        </div>
+                        <div className="mt-2">
+                            <Button
+                                variant="contained"
+                                onClick={(e) => onSubmit(e)}
+                                disabled={processing}
+                                disableElevation
+                                sx={{ py: 1.5, px: 4, textTransform: 'none', fontWeight: 600 }}
+                            >
+                                Simpan Prodi Baru
+                            </Button>
+                        </div>
+                    </div>
+                </Card>
             </div>
-        </section>
+        </AdminLayout>
     );
 };
 export default AddProdi;

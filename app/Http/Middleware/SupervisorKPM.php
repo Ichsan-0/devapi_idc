@@ -15,15 +15,23 @@ class SupervisorKPM
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->user()->role != 'supervisor_kpm') {
-            if ($request->user()->role === 'user') {
+        $user = $request->user();
+
+        if (!$user) {
+            return redirect('/login');
+        }
+
+        if ($user->role !== 'supervisor_kpm') {
+            if ($user->role === 'user') {
                 return redirect('/');
-            } else if ($request->user()->role === 'opt-kecamatan') {
+            } else if ($user->role === 'opt-kecamatan') {
                 return redirect('/operator-kecamatan/data/camat-keuchik');
-            } else if ($request->user()->role === 'opt-sekolah') {
+            } else if ($user->role === 'opt-sekolah') {
                 return redirect('/operator-sekolah/data/kepsek-pamong');
-            } else if ($request->user()->role === 'admin') {
+            } else if ($user->role === 'admin') {
                 return redirect('/admin/dashboard');
+            } else if ($user->role === 'super_admin') {
+                return redirect('/superadmin/data/setting');
             } else {
                 return redirect('supervisor/dashboard');
             }

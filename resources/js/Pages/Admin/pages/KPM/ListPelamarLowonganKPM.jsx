@@ -26,7 +26,7 @@ const ListPelamarLowonganKPM = ({ pelamar }) => {
         },
         {
             name: "nama_mahasiswa",
-            label: "Nama",
+            label: "Nama Mahasiswa",
             options: {
                 customBodyRender: (value) => <p>{value}</p>,
             },

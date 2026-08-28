@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exports\NilaiPPKPMPerProdi;
 use App\Exports\RekapNilaiExport;
+use App\Models\Gelombang;
 use App\Models\Mahasiswa;
 use App\Models\Prodi;
 use App\Models\Sertifikat;
@@ -180,22 +181,31 @@ class CertificateController extends Controller
 
     public function settings()
     {
-        return Inertia::render('Admin/pages/Certificate/CertificateSettings');
+        return Inertia::render('Admin/pages/Certificate/CertificateSettings', [
+            'gelombang_list' => Gelombang::orderBy('id', 'desc')->get()
+        ]);
     }
 
     public function getCertificateSettings(Request $request)
     {
         try {
-            $currentCertificateSetting = Sertifikat::select(
+            $id_gelombang = $request->id_gelombang;
+            $query = Sertifikat::select(
                 'kode_universitas',
                 'kode_idc',
                 'kode_jenis_surat',
                 'bulan_tahun',
                 'open_print_certificate',
                 'base_number',
-                'tanggal_surat'
-            )->orderBy('id_gelombang', 'desc')
-                ->first();
+                'tanggal_surat',
+                'id_gelombang'
+            );
+
+            if ($id_gelombang) {
+                $currentCertificateSetting = $query->where('id_gelombang', $id_gelombang)->first();
+            } else {
+                $currentCertificateSetting = $query->orderBy('id_gelombang', 'desc')->first();
+            }
 
             return response()->json([
                 'data' => [
@@ -213,40 +223,49 @@ class CertificateController extends Controller
     public function saveCertificateSettings(Request $request)
     {
         try {
-            $currentCertificateSetting = Sertifikat::orderBy('id_gelombang', 'desc')->first();
-            if ($currentCertificateSetting) {
-                $data = [
-                    'kode_universitas' => $request->kode_universitas,
-                    'kode_idc' => $request->kode_idc,
-                    'kode_jenis_surat' => $request->kode_jenis_surat,
-                    'bulan_tahun' => $request->bulan_tahun,
-                    'open_print_certificate' => $request->open_print_certificate,
-                    'base_number' => $request->base_number,
-                    'tanggal_surat' => $request->tanggal_surat,
+            $id_gelombang = $request->id_gelombang;
+            if (!$id_gelombang) {
+                // If no gelombang provided, default to the latest one
+                $latestGelombang = Gelombang::orderBy('id', 'desc')->first();
+                $id_gelombang = $latestGelombang ? $latestGelombang->id : null;
+            }
 
-                ];
+            $currentCertificateSetting = Sertifikat::where('id_gelombang', $id_gelombang)->first();
+            
+            $data = [
+                'kode_universitas' => $request->kode_universitas,
+                'kode_idc' => $request->kode_idc,
+                'kode_jenis_surat' => $request->kode_jenis_surat,
+                'bulan_tahun' => $request->bulan_tahun,
+                'open_print_certificate' => $request->open_print_certificate,
+                'base_number' => $request->base_number,
+                'tanggal_surat' => $request->tanggal_surat,
+                'id_gelombang' => $id_gelombang
+            ];
+
+            if ($currentCertificateSetting) {
                 $result = $currentCertificateSetting->update($data);
                 if ($result) {
                     return response()->json([
                         'data' => [
                             'message' => 'Berhasil Memperbaharui Setting Sertifikat',
-                            'settings' => $result
+                            'settings' => $currentCertificateSetting
                         ]
                     ], 200);
                 } else {
                     throw new Exception('Gagal memperbaharui data sertifikat setting', 500);
                 }
             } else {
-                $result = Sertifikat::create([]);
+                $result = Sertifikat::create($data);
                 if ($result) {
                     return response()->json([
                         'data' => [
-                            'message' => 'Berhasil Menambahakan Setting Sertifikat',
+                            'message' => 'Berhasil Menambahkan Setting Sertifikat Baru',
                             'settings' => $result
                         ],
                     ], 200);
                 } else {
-                    throw new Exception('Gagal Menambahakan data sertifikat setting', 500);
+                    throw new Exception('Gagal Menambahkan data sertifikat setting', 500);
                 }
             }
         } catch (Exception $e) {

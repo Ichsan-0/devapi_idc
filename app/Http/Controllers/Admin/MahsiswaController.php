@@ -22,9 +22,10 @@ class MahsiswaController extends Controller
 {
     public function index(Request $request)
     {
-        $daftarmahasiswa = Mahasiswa::join('users', 'users.username', '=', 'mahasiswa_tbl.nim')
-            ->leftjoin('prodi_tbl', 'prodi_tbl.id', '=', 'mahasiswa_tbl.id_prodi')
-            ->select('users.name', 'prodi_tbl.name as nama_prodi', 'mahasiswa_tbl.*')
+        $daftarmahasiswa = User::whereIn('role', ['user', 'mahasiswa'])
+            ->leftJoin('mahasiswa_tbl', 'users.username', '=', 'mahasiswa_tbl.nim')
+            ->leftJoin('prodi_tbl', 'prodi_tbl.id', '=', 'mahasiswa_tbl.id_prodi')
+            ->select('users.name', 'users.email', 'users.username as nim', 'prodi_tbl.name as nama_prodi', 'mahasiswa_tbl.*')
             ->orderBy('mahasiswa_tbl.status', 'desc')
             ->get();
 
@@ -162,14 +163,17 @@ class MahsiswaController extends Controller
 
 
                 )
-                ->join('mahasiswa_tbl as mhs', 'users.username', '=', 'mhs.nim')
+                ->leftJoin('mahasiswa_tbl as mhs', 'users.username', '=', 'mhs.nim')
                 ->leftJoin('prodi_tbl as ptbl', 'mhs.id_prodi', '=', 'ptbl.id')
                 ->leftJoin('gelombang_tbl as gtbl', 'mhs.id_gelombang', '=', 'gtbl.id');
 
 
 
             if ($username) {
-                $query->where('users.username', $username);
+                $query->where(function($q) use ($username) {
+                    $q->where('users.username', $username)
+                      ->orWhere('users.email', $username);
+                });
             }
 
             $data = $query->first();
@@ -219,14 +223,22 @@ class MahsiswaController extends Controller
                     'mhs.status',
 
                 )
-                ->join('mahasiswa_tbl as mhs', 'users.username', '=', 'mhs.nim')
+                ->leftJoin('mahasiswa_tbl as mhs', 'users.username', '=', 'mhs.nim')
                 ->leftJoin('prodi_tbl as ptbl', 'mhs.id_prodi', '=', 'ptbl.id')
-                ->leftJoin('gelombang_tbl as gtbl', 'mhs.id_gelombang', '=', 'gtbl.id');
+                ->leftJoin('gelombang_tbl as gtbl', 'mhs.id_gelombang', '=', 'gtbl.id')
+                ->whereIn('users.role', ['user', 'mahasiswa']);
 
 
 
             if ($idGelombang) {
+                // Jika gelombang dipilih, hanya tampilkan yang di gelombang tersebut
                 $query->where('mhs.id_gelombang', $idGelombang);
+            } else {
+                // Jika gelombang TIDAK dipilih, tampilkan yang BELUM memiliki gelombang
+                $query->where(function($q) {
+                    $q->whereNull('mhs.id_gelombang')
+                      ->orWhere('users.role', 'user');
+                });
             }
             $query->orderBy('mhs.status', 'DESC');
             if ($search) {
@@ -236,9 +248,13 @@ class MahsiswaController extends Controller
                         ->orWhere('users.email', 'like', "%$search%");
                 });
             }
-            if($status !== null || !empty($status)){
-                $query->where('mhs.status', $status);
-
+            if($status !== null && $status !== ''){
+                $query->where(function($q) use ($status) {
+                    $q->where('mhs.status', $status);
+                    if ($status === 'aktif' || empty($status)) {
+                        $q->orWhere('users.role', 'user');
+                    }
+                });
             }
 
             $data = $query->paginate($perPage);

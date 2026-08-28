@@ -62,7 +62,7 @@ const headCells = [
         id: "name",
         numeric: false,
         disablePadding: true,
-        label: "Nama",
+        label: "Nama Lowongan",
     },
     {
         id: "nama_tempat_ppl",

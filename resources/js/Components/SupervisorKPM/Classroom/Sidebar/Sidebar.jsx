@@ -61,13 +61,13 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
     return (
         <aside
             ref={sidebar}
-            className={`absolute left-0 top-0 z-999 flex h-screen w-72.5 flex-col overflow-y-hidden bg-black duration-300 ease-linear dark:bg-boxdark lg:static lg:translate-x-0 ${
+            className={`absolute left-0 top-0 z-999 flex h-screen w-72.5 flex-col overflow-y-hidden bg-black duration-300 ease-linear dark:bg-boxdark ${
                 sidebarOpen ? "translate-x-0" : "-translate-x-full"
             }`}
         >
             {/* <!-- SIDEBAR HEADER --> */}
             <div className="flex items-center justify-between gap-2 px-6 py-5.5 lg:py-6.5">
-                <NavLink to="/admin/dashboard">
+                <NavLink href="/supervisor/classroom/home">
                     <h1 className="text-3xl font-bold text-white">IDC</h1>
                 </NavLink>
 
@@ -76,7 +76,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                     onClick={() => setSidebarOpen(!sidebarOpen)}
                     aria-controls="sidebar"
                     aria-expanded={sidebarOpen}
-                    className="block lg:hidden"
+                    className="block"
                 >
                     <svg
                         className="fill-current"
@@ -210,12 +210,12 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                                     return (
                                         <React.Fragment>
                                             <NavLink
-                                                to="#"
+                                                href="#"
                                                 className={`group relative flex items-center gap-2.5 rounded-sm px-4 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
                                                     (pathname ===
-                                                        "/admin/data" ||
+                                                        "/supervisor/classroom/home" ||
                                                         pathname.includes(
-                                                            "data"
+                                                            "classroom"
                                                         )) &&
                                                     "bg-graydark dark:bg-meta-4"
                                                 }`}
@@ -281,17 +281,17 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                                                 <ul className="mt-4 mb-5.5 flex flex-col gap-2.5 pl-6">
                                                     <li>
                                                         <NavLink
-                                                            href="/operator-kecamatan/data/camat-keuchik"
+                                                            href="/supervisor/classroom/home"
                                                             className={`group relative flex items-center gap-2.5 rounded-md px-4 font-medium duration-300 ease-in-out hover:text-white ${
                                                                 (pathname ===
-                                                                    "/operator-kecamatan/data/camat-keuchik" ||
+                                                                    "/supervisor/classroom/home" ||
                                                                     pathname.includes(
-                                                                        "camat-keuchik"
+                                                                        "home"
                                                                     )) &&
                                                                 "!text-white"
                                                             }`}
                                                         >
-                                                            Camat & Keuchik
+                                                            Home Classroom
                                                         </NavLink>
                                                     </li>
                                                     {/* <li>

@@ -929,8 +929,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                             {/* Users */}
                             <SidebarLinkGroup
                                 activeCondition={
-                                    pathname === "/admin/users" ||
-                                    pathname.includes("users")
+                                    pathname.includes("users") ||
+                                    pathname.includes("admin-sekolah") ||
+                                    pathname.includes("admin-kecamatan") ||
+                                    pathname.includes("daftaradmin") ||
+                                    pathname.includes("edit-admin")
                                 }
                             >
                                 {(handleClick, open) => {
@@ -1024,11 +1027,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                                                     <li>
                                                         <NavLink
                                                             href="/admin/admin-sekolah/list"
-                                                            className={`group relative flex items-center gap-2.5 rounded-md px-4 font-medium duration-300 ease-in-out hover:text-white ${(pathname ===
-                                                                "/admin/admin-sekolah/list" ||
-                                                                pathname.includes(
-                                                                    "/admin/admin-sekolah/list"
-                                                                )) &&
+                                                            className={`group relative flex items-center gap-2.5 rounded-md px-4 font-medium duration-300 ease-in-out hover:text-white ${
+                                                                pathname.includes("/admin/admin-sekolah") &&
                                                                 "!text-white"
                                                                 }`}
                                                         >
@@ -1038,11 +1038,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                                                     <li>
                                                         <NavLink
                                                             href="/admin/admin-kecamatan/list"
-                                                            className={`group relative flex items-center gap-2.5 rounded-md px-4 font-medium duration-300 ease-in-out hover:text-white ${(pathname ===
-                                                                "/admin/admin-kecamatan/list" ||
-                                                                pathname.includes(
-                                                                    "/admin/admin-kecamatan/list"
-                                                                )) &&
+                                                            className={`group relative flex items-center gap-2.5 rounded-md px-4 font-medium duration-300 ease-in-out hover:text-white ${
+                                                                pathname.includes("/admin/admin-kecamatan") &&
                                                                 "!text-white"
                                                                 }`}
                                                         >

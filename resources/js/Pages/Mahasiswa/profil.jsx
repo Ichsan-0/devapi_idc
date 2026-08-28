@@ -35,7 +35,7 @@ import {
     FaMapMarkerAlt,
 } from "react-icons/fa";
 import { styled, ThemeProvider, createTheme } from "@mui/material/styles";
-import React, { useEffect, useState, useMemo, useCallback } from "react";
+import React, { useEffect, useState, useMemo, useCallback, useRef } from "react";
 import { Head, useForm } from "@inertiajs/react";
 import Header from "@/Components/frontpage/Header";
 import InputError from "@/Components/InputError";
@@ -139,6 +139,9 @@ const Profil = ({
     const [loadingPreview, setLoadingPreview] = useState(false);
     const [addressTab, setAddressTab] = useState(0);
 
+    // Mengecek apakah status mahasiswa "accepted"
+    const isAccepted = mahasiswa?.data_mahasiswa?.status === "accepted";
+
     // State untuk modal preview
     const [previewOpen, setPreviewOpen] = useState(false);
     const [previewFile, setPreviewFile] = useState(null);
@@ -217,9 +220,15 @@ const Profil = ({
     const listOfProvincies = useMemo(() => provinsi(), []);
 
     // State untuk alamat asal
-    const [listOfRegenciesAsal, setListOfRegenciesAsal] = useState([]);
-    const [listOfSubdistrictsAsal, setListOfSubdistrictsAsal] = useState([]);
-    const [listOfVillagesAsal, setListOfVillagesAsal] = useState([]);
+    const [listOfRegenciesAsal, setListOfRegenciesAsal] = useState(() => 
+        mahasiswa?.data_mahasiswa?.province_code ? kabupaten(mahasiswa.data_mahasiswa.province_code) : []
+    );
+    const [listOfSubdistrictsAsal, setListOfSubdistrictsAsal] = useState(() => 
+        mahasiswa?.data_mahasiswa?.regency_code ? kecamatan(mahasiswa.data_mahasiswa.regency_code) : []
+    );
+    const [listOfVillagesAsal, setListOfVillagesAsal] = useState(() => 
+        mahasiswa?.data_mahasiswa?.subdistrict_code ? desa(mahasiswa.data_mahasiswa.subdistrict_code) : []
+    );
 
     const [provinceAsal, setProvinceAsal] = useState(() => {
         if (mahasiswa?.data_mahasiswa?.province_code) {
@@ -281,9 +290,15 @@ const Profil = ({
     });
 
     // State untuk alamat sekarang
-    const [listOfRegenciesNow, setListOfRegenciesNow] = useState([]);
-    const [listOfSubdistrictsNow, setListOfSubdistrictsNow] = useState([]);
-    const [listOfVillagesNow, setListOfVillagesNow] = useState([]);
+    const [listOfRegenciesNow, setListOfRegenciesNow] = useState(() => 
+        mahasiswa?.data_mahasiswa?.province_code_now ? kabupaten(mahasiswa.data_mahasiswa.province_code_now) : []
+    );
+    const [listOfSubdistrictsNow, setListOfSubdistrictsNow] = useState(() => 
+        mahasiswa?.data_mahasiswa?.regency_code_now ? kecamatan(mahasiswa.data_mahasiswa.regency_code_now) : []
+    );
+    const [listOfVillagesNow, setListOfVillagesNow] = useState(() => 
+        mahasiswa?.data_mahasiswa?.subdistrict_code_now ? desa(mahasiswa.data_mahasiswa.subdistrict_code_now) : []
+    );
 
     const [provinceNow, setProvinceNow] = useState(() => {
         if (mahasiswa?.data_mahasiswa?.province_code_now) {
@@ -818,6 +833,7 @@ const Profil = ({
         onPreview,
         onChange,
         error,
+        disabled,
         accept = "application/pdf",
     }) => {
         const hasFile = file || link;
@@ -920,6 +936,7 @@ const Profil = ({
                                         <Box sx={{ display: "flex", gap: 1 }}>
                                             <Tooltip title="Preview File">
                                                 <IconButton
+                                                    component="span"
                                                     size="small"
                                                     onClick={() =>
                                                         onPreview(type)
@@ -956,6 +973,7 @@ const Profil = ({
                         variant={hasFile ? "outlined" : "contained"}
                         startIcon={<CloudUploadOutlined />}
                         fullWidth
+                        disabled={disabled}
                         sx={{
                             textTransform: "capitalize",
                             fontWeight: 600,
@@ -1044,6 +1062,7 @@ const Profil = ({
         listOfSubdistricts,
         listOfVillages,
         errors,
+        disabled,
         isNow = false,
     }) => {
         const prefix = isNow ? "_now" : "";
@@ -1071,8 +1090,10 @@ const Profil = ({
                             id={`province${prefix}`}
                             value={province}
                             required
+                            disabled={disabled}
                             getOptionLabel={(option) => option.nama}
                             options={listOfProvincies}
+                            isOptionEqualToValue={(option, value) => !value || option.kode === value.kode}
                             onChange={onProvinceChange}
                             renderInput={(params) => (
                                 <TextField
@@ -1106,10 +1127,11 @@ const Profil = ({
                             id={`regency${prefix}`}
                             value={regency}
                             required
+                            disabled={!province || disabled}
                             getOptionLabel={(option) => option.nama}
                             options={listOfRegencies}
+                            isOptionEqualToValue={(option, value) => !value || option.kode === value.kode}
                             onChange={onRegencyChange}
-                            disabled={!province}
                             renderInput={(params) => (
                                 <TextField
                                     sx={{
@@ -1137,13 +1159,14 @@ const Profil = ({
 
                     <Grid item xs={12}>
                         <Autocomplete
-                            id={`subdistrict${prefix}`}
+                            id={`sub_district${prefix}`}
                             value={subDistrict}
                             required
+                            disabled={!regency || disabled}
                             getOptionLabel={(option) => option.nama}
                             options={listOfSubdistricts}
+                            isOptionEqualToValue={(option, value) => !value || option.kode === value.kode}
                             onChange={onSubDistrictChange}
-                            disabled={!regency}
                             renderInput={(params) => (
                                 <TextField
                                     {...params}
@@ -1178,10 +1201,11 @@ const Profil = ({
                             id={`village${prefix}`}
                             value={village}
                             required
+                            disabled={!subDistrict || disabled}
                             getOptionLabel={(option) => option.nama}
                             options={listOfVillages}
+                            isOptionEqualToValue={(option, value) => !value || option.kode === value.kode}
                             onChange={onVillageChange}
-                            disabled={!subDistrict}
                             renderInput={(params) => (
                                 <TextField
                                     {...params}
@@ -1405,12 +1429,15 @@ const Profil = ({
                                         ketentuan.
                                     </Typography>
                                 </Box>
-                                <StatusBadge
-                                    status={mahasiswa?.data_mahasiswa?.status}
-                                />
+                                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 1 }}>
+                                    <StatusBadge
+                                        status={mahasiswa?.data_mahasiswa?.status}
+                                    />
+                                </Box>
                             </Box>
                         </Paper>
                     </Box>
+
 
                     {/* Status Messages */}
                     {mahasiswa?.data_mahasiswa?.status === "revisi" && (
@@ -1632,6 +1659,7 @@ const Profil = ({
                                                 label="No. HP/WhatsApp"
                                                 type="tel"
                                                 required
+                                                disabled={isAccepted}
                                                 onChange={handleNoHpWa}
                                                 fullWidth
                                                 error={!!errors.no_hp_wa}
@@ -1656,6 +1684,7 @@ const Profil = ({
                                                 value={alamatAsal}
                                                 label="Alamat Lengkap Asal (Kampung)"
                                                 required
+                                                disabled={isAccepted}
                                                 onChange={
                                                     handleAlamatAsalChange
                                                 }
@@ -1762,6 +1791,7 @@ const Profil = ({
                                                             listOfVillagesAsal
                                                         }
                                                         errors={errors}
+                                                        disabled={isAccepted}
                                                     />
                                                 ) : (
                                                     <AddressSection
@@ -1795,6 +1825,7 @@ const Profil = ({
                                                             listOfVillagesNow
                                                         }
                                                         errors={errors}
+                                                        disabled={isAccepted}
                                                         isNow={true}
                                                     />
                                                 )}
@@ -1846,6 +1877,7 @@ const Profil = ({
                                                 id="prodi"
                                                 value={prodi}
                                                 required
+                                                disabled={isAccepted}
                                                 options={list_prodi}
                                                 onChange={handleProdiChange}
                                                 fullWidth
@@ -1892,6 +1924,7 @@ const Profil = ({
                                                         label="IPK"
                                                         type="text"
                                                         inputMode="decimal"
+                                                        disabled={isAccepted}
                                                         sx={{
                                                             "& .MuiOutlinedInput-root.Mui-focused":
                                                                 {
@@ -1932,6 +1965,7 @@ const Profil = ({
                                                         <Select
                                                             value={nilaiMicro}
                                                             required
+                                                            disabled={isAccepted}
                                                             label="Nilai Micro Teaching"
                                                             onChange={
                                                                 handleNilaiMicroChange
@@ -2013,6 +2047,7 @@ const Profil = ({
                                                             value={
                                                                 clusterKegiatan
                                                             }
+                                                            disabled={isAccepted}
                                                             label="Cluster Kegiatan"
                                                             onChange={
                                                                 handleClusterKegiatanChange
@@ -2096,6 +2131,7 @@ const Profil = ({
                                                         }}
                                                         type="number"
                                                         required
+                                                        disabled={isAccepted}
                                                         onChange={
                                                             handleSemesterChange
                                                         }
@@ -2125,6 +2161,7 @@ const Profil = ({
                                                 </InputLabel>
                                                 <Select
                                                     value={jenisKelamin}
+                                                    disabled={isAccepted}
                                                     label="Jenis Kelamin"
                                                     onChange={
                                                         handleJenisKelaminChange
@@ -2178,6 +2215,7 @@ const Profil = ({
                                                 error={
                                                     errors.link_transkrip_nilai
                                                 }
+                                                disabled={isAccepted}
                                             />
 
                                             <FileUploadSection
@@ -2194,6 +2232,7 @@ const Profil = ({
                                                 error={
                                                     errors.link_surat_pernyataan
                                                 }
+                                                disabled={isAccepted}
                                             />
 
                                             <FileUploadSection
@@ -2210,6 +2249,7 @@ const Profil = ({
                                                 error={
                                                     errors.link_surat_kesiapan
                                                 }
+                                                disabled={isAccepted}
                                             />
                                         </Box>
                                     </CardContent>
@@ -2226,10 +2266,11 @@ const Profil = ({
                                 gap: 2,
                             }}
                         >
-                            <Button
-                                type="submit"
-                                disabled={processing}
-                                variant="contained"
+                            {!isAccepted && (
+                                <Button
+                                    type="submit"
+                                    disabled={processing}
+                                    variant="contained"
                                 color="primary"
                                 size="large"
                                 sx={{
@@ -2259,6 +2300,8 @@ const Profil = ({
                                     "Simpan Profil"
                                 )}
                             </Button>
+
+                            )}
                         </Box>
                     </form>
                 </div>

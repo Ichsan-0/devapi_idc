@@ -40,7 +40,11 @@ class LowonganKPM extends Controller
                 'm_t.jk as jk'
             )
             ->get();
-        return Inertia::render('Mahasiswa/DetailLowonganKPM', ['tempat_kpm' => $tempat_kpm, 'pelamar' => $pelamar]);
+        $is_applied = LamaranKPM::where('username_mahasiswa', Auth::user()->username)
+            ->where('id_tempat_kpm', $id)
+            ->exists();
+
+        return Inertia::render('Mahasiswa/DetailLowonganKPM', ['tempat_kpm' => $tempat_kpm, 'pelamar' => $pelamar, 'is_applied' => $is_applied]);
     }
 
 
@@ -63,15 +67,15 @@ class LowonganKPM extends Controller
 
         if ($result) {
 
-            return redirect('/riwayat')->with('message', ['error' => 'Lamaran Sudah Pernah diajukan']);
+            return redirect('/my-proposal')->with('message', ['error' => 'Lamaran Sudah Pernah diajukan']);
         } else {
             if ($lamaran_accepted) {
-                return redirect('/riwayat')->with('message', ['error' => 'Kamu sudah diterima di tempat kpm lain']);;
+                return redirect('/my-proposal')->with('message', ['error' => 'Kamu sudah diterima di tempat kpm lain']);;
             } elseif (count($jumlah_lamaran_diterima) >= $quota->qouta) {
                 return redirect()->back()->with('message', ['error' => 'Penuh!']);;
             }
             LamaranKPM::create($data);
-            return redirect('/riwayat')->with('message', ['success' => 'Lamaran Berhasil dikirim']);;
+            return redirect('/my-proposal')->with('message', ['success' => 'Lamaran Berhasil dikirim']);;
         }
     }
 }

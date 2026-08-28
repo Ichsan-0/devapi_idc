@@ -11,11 +11,13 @@ import {
     Tooltip,
     Typography,
 } from "@mui/material";
-import { router } from "@inertiajs/react";
+import { router, usePage } from "@inertiajs/react";
 
 const settings = ["Profile", "Logout"];
 
-const Header = ({ user }) => {
+const Header = () => {
+    const { auth } = usePage().props;
+    const user = auth.user;
     const [anchorElUser, setAnchorElUser] = React.useState(null);
 
     const handleOpenUserMenu = (event) => {
@@ -29,13 +31,36 @@ const Header = ({ user }) => {
         }
     };
 
+    // Get initials for Avatar
+    const getInitials = (name) => {
+        if (!name) return "U";
+        return name
+            .split(" ")
+            .map((n) => n[0])
+            .join("")
+            .toUpperCase()
+            .substring(0, 2);
+    };
+
     return (
         <header className="header flex bg-white py-2 z-[100] w-full sticky top-0 shadow-md px-5">
             <div className="flex-grow"></div>
-            <Box sx={{ flexGrow: 0 }}>
+            <Box sx={{ flexGrow: 0, display: "flex", alignItems: "center", gap: 2 }}>
+                <Typography
+                    variant="body1"
+                    sx={{
+                        fontWeight: 600,
+                        color: "text.primary",
+                        display: { xs: "none", sm: "block" },
+                    }}
+                >
+                    {user.name}
+                </Typography>
                 <Tooltip title="Open settings">
                     <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
-                        <Avatar sx={{ bgcolor: deepOrange[500] }}>RU</Avatar>
+                        <Avatar sx={{ bgcolor: deepOrange[500] }}>
+                            {getInitials(user.name)}
+                        </Avatar>
                     </IconButton>
                 </Tooltip>
                 <Menu

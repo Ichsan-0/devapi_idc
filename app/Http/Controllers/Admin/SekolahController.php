@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Http;
 use App\Models\Sekolah;
 use App\Models\SekolahMaster;
+use App\Models\Data;
 use Error;
 use Exception;
 use Illuminate\Http\Request;
@@ -79,7 +81,9 @@ class SekolahController extends Controller
             'name' => $request->name,
             'regency' => $request->regency,
             'sub_district' => $request->sub_district,
-            'village' => $request->village
+            'village' => $request->village,
+            'latitude' => $request->latitude,
+            'longitude' => $request->longitude
         ];
         try {
             $sekolah = SekolahMaster::create($data);
@@ -114,7 +118,11 @@ class SekolahController extends Controller
 
     public function viewSekolah($id)
     {
-        return Inertia::render("Admin/pages/Data/MasterSekolah/ViewSekolah", ['id' => $id]);
+        $settings = Data::first();
+        return Inertia::render("Admin/pages/Data/MasterSekolah/ViewSekolah", [
+            'id' => $id,
+            'max_radius' => $settings->max_radius_km ?? 10
+        ]);
     }
 
     public function  getData($id)
@@ -125,8 +133,11 @@ class SekolahController extends Controller
 
             if (!$data) throw new Error('Data tidak ditemukan', 404);
 
+            $settings = Data::first();
+
             return response()->json([
                 'data' => $data,
+                'max_radius' => $settings->max_radius_km ?? 10,
                 'message' => 'Berhasil mengambil data'
             ]);
         } catch (Exception $e) {
@@ -146,7 +157,9 @@ class SekolahController extends Controller
                 'name' => 'required',
                 'regency' => 'required',
                 'sub_district' => 'required',
-                'village' => 'required'
+                'village' => 'required',
+                'latitude' => 'nullable|numeric',
+                'longitude' => 'nullable|numeric'
             ]);
             if ($validator->fails()) {
                 return response()->json([
@@ -156,7 +169,7 @@ class SekolahController extends Controller
             }
             if (!$data) return throw new Error('Data tidak ditemukan', 404);
 
-            $data->update($request->only(['name', 'regency', 'sub_district', 'village']));
+            $data->update($request->only(['name', 'regency', 'sub_district', 'village', 'latitude', 'longitude']));
 
             return response()->json([
                 'message' => 'Data berhasil diperbarui',
@@ -167,6 +180,57 @@ class SekolahController extends Controller
                 'message' => $e->getMessage(),
                 'error' => 'Internal Server Error'
             ], $e->getCode() || 500);
+        }
+    }
+
+    public function unshortenMapsUrl(Request $request)
+    {
+        $request->validate([
+            'url' => 'required|url'
+        ]);
+
+        $url = $request->url;
+        
+        try {
+            $response = Http::timeout(10)->withoutRedirecting()->get($url);
+            
+            $maxRedirects = 5;
+            $currentRedirect = 0;
+            
+            while (($response->status() >= 300 && $response->status() < 400) && $currentRedirect < $maxRedirects) {
+                $url = $response->header('Location');
+                if (!$url) break;
+                
+                if (preg_match('/@(-?\d+\.\d+),(-?\d+\.\d+)/', $url, $matches)) {
+                    return response()->json([
+                        'status' => 'success',
+                        'lat' => $matches[1],
+                        'lon' => $matches[2]
+                    ]);
+                }
+                
+                $response = Http::timeout(10)->withoutRedirecting()->get($url);
+                $currentRedirect++;
+            }
+
+            if (preg_match('/@(-?\d+\.\d+),(-?\d+\.\d+)/', $url, $matches)) {
+                return response()->json([
+                    'status' => 'success',
+                    'lat' => $matches[1],
+                    'lon' => $matches[2]
+                ]);
+            }
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Gagal mengekstrak koordinat dari link tersebut.'
+            ], 422);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Terjadi kesalahan: ' . $e->getMessage()
+            ], 500);
         }
     }
 }

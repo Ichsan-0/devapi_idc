@@ -1,7 +1,4 @@
-import React from "react";
-
-import Sidebar from "@/Components/admin/Sidebar/Sidebar";
-import Header from "@/Components/admin/Header/Header";
+import React, { useState, useEffect } from "react";
 import { Head, Link, router, useForm } from "@inertiajs/react";
 import {
     Alert,
@@ -11,10 +8,9 @@ import {
     Switch,
     TextField,
 } from "@mui/material";
-
-import { useState } from "react";
-import { useEffect } from "react";
 import Modal from "@/Components/Modal";
+import AdminLayout from "@/Layouts/Admin/AdminLayout";
+import PageBreadcrumb from "@/Components/PageBreadcrumb";
 
 const Setting = ({ flash, settings }) => {
     const [notify, setNotify] = useState(flash.message !== null ? true : false);
@@ -38,7 +34,8 @@ const Setting = ({ flash, settings }) => {
         buka_lengkapi_profil: openBiodata,
         buka_lamaran_kpm: openLamaranKPM,
         buka_lamaran_ppl: openLamaranPPL,
-        link_grup: linkGrup,
+        link_grup: settings.link_grup,
+        max_radius_km: settings.max_radius_km,
     });
 
     useEffect(() => {
@@ -61,17 +58,12 @@ const Setting = ({ flash, settings }) => {
     };
 
     return (
-        <section className="main flex">
-            <div className="sidebarWrapper flex">
-                <Sidebar tabId={1} />
-                <Head title="Setting" />
-            </div>
-            <div className="flex w-full ml-72 flex-col">
-                <Header></Header>
-
-                <div className="space"></div>
-                <div className="px-3 bg-white rounded-md mx-3 shadow-md my-3 py-3">
-                    <h1 className="mt-3 font-bold text-lg">Settings</h1>
+        <AdminLayout>
+            <Head title="Settings" />
+            <div className="flex flex-col">
+                <PageBreadcrumb pageTitle="Settings" />
+                <div className="p-4 lg:p-6 bg-white rounded-xl shadow-sm border border-gray-100">
+                    <h1 className="font-bold text-lg mb-4">Settings</h1>
                     <div className="grid grid-cols-1 md:grid-cols-2 w-full gap-3 p-4 ">
                         <table className="table-auto">
                             <tbody>
@@ -151,19 +143,39 @@ const Setting = ({ flash, settings }) => {
                                 </tr>
                                 <tr className="gap-3">
                                     <td className="text-gray-600 text-end align-middle pr-2">
+                                        Radius Rekomendasi (KM)
+                                    </td>
+                                    <td className="text-gray-950 font-semibold align-top">
+                                        <TextField
+                                            type="number"
+                                            label="Radius (KM)"
+                                            fullWidth
+                                            size="small"
+                                            value={data.max_radius_km}
+                                            onChange={(e) => {
+                                                setData(
+                                                    "max_radius_km",
+                                                    e.target.value
+                                                );
+                                            }}
+                                        />
+                                    </td>
+                                </tr>
+                                <tr className="gap-3">
+                                    <td className="text-gray-600 text-end align-middle pr-2">
                                         Link Grup WhatsApp
                                     </td>
                                     <td className="text-gray-950 font-semibold align-top">
                                         <TextField
                                             label="Link Grup"
                                             fullWidth
-                                            value={linkGrup}
+                                            size="small"
+                                            value={data.link_grup}
                                             onChange={(e) => {
                                                 setData(
                                                     "link_grup",
                                                     e.target.value
                                                 );
-                                                setLinkGrup(e.target.value);
                                             }}
                                         />
                                     </td>
@@ -202,7 +214,7 @@ const Setting = ({ flash, settings }) => {
                     {flash.message && flash.message[notifyStatus]}
                 </Alert>
             </Snackbar>
-        </section>
+        </AdminLayout>
     );
 };
 

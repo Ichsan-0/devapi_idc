@@ -58,11 +58,11 @@ const theme = createTheme({
     },
 });
 
-const DetailLowonganPPL = ({ flash, tempat_ppl, pelamar }) => {
+const DetailLowonganPPL = ({ flash, tempat_ppl, pelamar, is_applied }) => {
     const [notify, setNotify] = useState(!!flash.message);
     const [notifyStatus, setNotifyStatus] = useState("default");
 
-    const { data, sedData, post, processing } = useForm({
+    const { data, setData, post, processing } = useForm({
         id: tempat_ppl?.id,
     });
 
@@ -138,7 +138,16 @@ const DetailLowonganPPL = ({ flash, tempat_ppl, pelamar }) => {
             <main className="flex justify-center flex-col items-center w-full px-6  lg:px-10 z-[0]">
                 <div className="flex justify-center items-center w-full mt-4 flex-col  max-w-5xl">
                     <div className="h-5"></div>
-
+                    <div className="w-full mb-3 flex justify-start">
+                        <Button
+                            variant="outlined"
+                            size="small"
+                            onClick={() => window.history.back()}
+                            sx={{ textTransform: "capitalize" }}
+                        >
+                            Kembali
+                        </Button>
+                    </div>
                     <section className="bg-white w-full rounded-md px-4 pt-3 shadow-md">
                         <div className="py-5">
                             <p className="text-neutral-600 font-bold text-lg">
@@ -150,10 +159,10 @@ const DetailLowonganPPL = ({ flash, tempat_ppl, pelamar }) => {
                                         <tbody>
                                             <tr className="gap-3">
                                                 <td className="text-gray-600 text-end align-top pr-2">
-                                                    Nama Tempat KPM
+                                                    Nama Sekolah
                                                 </td>
                                                 <td className="text-gray-950 font-semibold align-top">
-                                                    {tempat_ppl?.sekolah.name}
+                                                    {tempat_ppl?.sekolah?.name}
                                                 </td>
                                             </tr>
                                             <tr className="gap-3">
@@ -171,13 +180,14 @@ const DetailLowonganPPL = ({ flash, tempat_ppl, pelamar }) => {
                                                 </td>
                                                 <td className="text-gray-950 font-semibold align-top">
                                                     {
+                                                        tempat_ppl?.sekolah?.regency ? 
                                                         listOfRegencies.find(
                                                             (item) =>
                                                                 item.kode ===
                                                                 tempat_ppl
                                                                     ?.sekolah
                                                                     ?.regency
-                                                        )?.nama
+                                                        )?.nama : '-'
                                                     }
                                                 </td>
                                             </tr>
@@ -186,15 +196,15 @@ const DetailLowonganPPL = ({ flash, tempat_ppl, pelamar }) => {
                                                     Kecamatan
                                                 </td>
                                                 <td className="text-gray-950 font-semibold align-top">
-                                                    {kecamatan(
+                                                    {tempat_ppl?.sekolah?.regency ? (kecamatan(
                                                         tempat_ppl?.sekolah
                                                             ?.regency
-                                                    ).find(
+                                                    )?.find(
                                                         (item) =>
                                                             item.kode ===
                                                             tempat_ppl?.sekolah
                                                                 ?.sub_district
-                                                    )?.nama || null}
+                                                    )?.nama || '-') : '-'}
                                                 </td>
                                             </tr>
                                             <tr className="gap-3">
@@ -202,15 +212,15 @@ const DetailLowonganPPL = ({ flash, tempat_ppl, pelamar }) => {
                                                     Desa
                                                 </td>
                                                 <td className="text-gray-950 font-semibold align-top">
-                                                    {desa(
+                                                    {tempat_ppl?.sekolah?.sub_district ? (desa(
                                                         tempat_ppl?.sekolah
                                                             ?.sub_district
-                                                    ).find(
+                                                    )?.find(
                                                         (item) =>
                                                             item.kode ===
                                                             tempat_ppl?.sekolah
                                                                 ?.village
-                                                    )?.nama || null}
+                                                    )?.nama || '-') : '-'}
                                                 </td>
                                             </tr>
                                         </tbody>
@@ -300,13 +310,13 @@ const DetailLowonganPPL = ({ flash, tempat_ppl, pelamar }) => {
                                             e.preventDefault();
                                             post("/lowonganppl/lamar");
                                         }}
-                                        disabled={processing}
+                                        disabled={processing || is_applied}
                                         sx={{
                                             color: "white",
                                             textTransform: "capitalize",
                                         }}
                                     >
-                                        Ajukan Lamaran
+                                        {is_applied ? "Sudah Diajukan" : "Ajukan Lamaran"}
                                     </Button>
                                 </div>
                             </div>
@@ -314,7 +324,7 @@ const DetailLowonganPPL = ({ flash, tempat_ppl, pelamar }) => {
                     </section>
                     <div className="w-full max-w-none mt-4">
                         <MUIDataTable
-                            title={"Mahasiwa"}
+                            title={"Mahasiswa"}
                             data={pelamar}
                             columns={columns}
                             options={options}
@@ -323,7 +333,7 @@ const DetailLowonganPPL = ({ flash, tempat_ppl, pelamar }) => {
                     <div className="h-72 w-0"></div>
                 </div>
             </main>
-            <Footer currentTab={1} />
+            
         </ThemeProvider>
     );
 };

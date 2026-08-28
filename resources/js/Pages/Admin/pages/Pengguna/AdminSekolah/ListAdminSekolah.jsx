@@ -1,25 +1,17 @@
-import React from "react";
-
-import Sidebar from "@/Components/admin/Sidebar/Sidebar";
-import Header from "@/Components/admin/Header/Header";
-import MUIDataTable from "mui-datatables";
-import { Head, Link, router } from "@inertiajs/react";
-import { Alert, Button, Chip, IconButton, Snackbar } from "@mui/material";
-import { MdDelete, MdOpenInNew } from "react-icons/md";
-import { AiOutlineEye } from "react-icons/ai";
-import { FiEdit2 } from "react-icons/fi";
-import { TiEdit } from "react-icons/ti";
-import Modal from "@/Components/Modal";
-import { useState } from "react";
-import { useEffect } from "react";
-import { ThreeDot } from "react-loading-indicators";
-import { useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import { Head, router } from "@inertiajs/react";
 import axios from "axios";
+import { Alert, Button, Snackbar } from "@mui/material";
+import { ThreeDot } from "react-loading-indicators";
 
-const ListMahsiswa = ({ daftarmahasiswa, message, base_url, flash }) => {
+import AdminLayout from "@/Layouts/Admin/AdminLayout";
+import PageBreadcrumb from "@/Components/PageBreadcrumb";
+import Modal from "@/Components/Modal";
+
+const ListAdminSekolah = ({ daftarmahasiswa, message, base_url, flash }) => {
     const [openDialog, setOpenDialog] = useState(false);
     const [idObjToDelete, setIdObjToDelete] = useState(null);
-    const [notify, setNotify] = useState(flash.message !== null ? true : false);
+    const [notify, setNotify] = useState(flash.message !== null);
     const [notifyStatus, setNotifyStatus] = useState("default");
     const [dropdownOpen, setDropdownOpen] = useState(null);
     const dropdownRef = useRef(null);
@@ -32,29 +24,18 @@ const ListMahsiswa = ({ daftarmahasiswa, message, base_url, flash }) => {
     const [visiblePages, setVisiblePages] = useState([]);
     const [prevPage, setPrevPage] = useState(null);
 
-    const getVisiblePages = (page, dataRuang) => {
-        let totalPages = Math.ceil(dataRuang.total / dataRuang?.data?.length);
-
+    const getVisiblePages = (page, data) => {
+        let totalPages = data.last_page;
         const vvisiblePages = [];
         if (totalPages <= 5) {
-            for (let i = 1; i <= totalPages; i++) {
-                vvisiblePages.push(i);
-            }
+            for (let i = 1; i <= totalPages; i++) vvisiblePages.push(i);
         } else {
             vvisiblePages.push(1);
-
             if (page > 4) vvisiblePages.push("...");
-
-            for (
-                let i = Math.max(2, page - 1);
-                i <= Math.min(totalPages - 1, page + 1);
-                i++
-            ) {
+            for (let i = Math.max(2, page - 1); i <= Math.min(totalPages - 1, page + 1); i++) {
                 vvisiblePages.push(i);
             }
-
             if (page < totalPages - 3) vvisiblePages.push("...");
-
             vvisiblePages.push(totalPages);
         }
         setVisiblePages(vvisiblePages);
@@ -63,7 +44,6 @@ const ListMahsiswa = ({ daftarmahasiswa, message, base_url, flash }) => {
     const fetchData = async () => {
         setLoading(true);
         setError(null);
-
         try {
             const response = await axios.get(
                 `${base_url}/api/admin/admin-sekolah/query?page=${currentPage}&search_key=${searchKey}`
@@ -82,29 +62,22 @@ const ListMahsiswa = ({ daftarmahasiswa, message, base_url, flash }) => {
     const deleteRecords = async (id) => {
         setLoading(true);
         setError(null);
-
         try {
-            const response = await axios.post(
-                `${base_url}/api/admin/oprator-sekolah/delete/${id}`
-            );
+            await axios.post(`${base_url}/api/admin/oprator-sekolah/delete/${id}`);
             fetchData();
-            console.log(response);
         } catch (err) {
             setError(err.response?.data?.message || "Something went wrong.");
         } finally {
             setLoading(false);
         }
     };
-    const bulkDelete = async (id) => {
+
+    const bulkDelete = async () => {
         setLoading(true);
         setError(null);
-
         try {
-            const response = await axios.post(
-                `${base_url}/api/admin/oprator-sekolah/bulk-delete`
-            );
+            await axios.post(`${base_url}/api/admin/oprator-sekolah/bulk-delete`);
             fetchData();
-            console.log(response);
         } catch (err) {
             setError(err.response?.data?.message || "Something went wrong.");
         } finally {
@@ -115,45 +88,25 @@ const ListMahsiswa = ({ daftarmahasiswa, message, base_url, flash }) => {
     const exportExcel = async () => {
         setLoading(true);
         setError(null);
-
         try {
             const response = await axios.post(
                 `${base_url}/api/admin/oprator-sekolah/export`,
-                {}, // Pass the request body here
-                {
-                    responseType: "blob", // Set responseType in Axios config
-                }
+                {},
+                { responseType: "blob" }
             );
-
             const blob = new Blob([response.data], {
                 type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             });
-
             const downloadUrl = window.URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = downloadUrl;
-
-            const contentDisposition = response.headers["content-disposition"];
-            let filename = "exported_data.xlsx";
-            if (contentDisposition) {
-                const match = contentDisposition.match(/filename="(.+)"/);
-                if (match && match[1]) {
-                    filename = match[1];
-                }
-            }
-
-            a.download = filename;
+            a.download = "data_kredential_admin_sekolah.xlsx";
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             window.URL.revokeObjectURL(downloadUrl);
-            console.log(response);
         } catch (err) {
-            setError(err.response?.data?.message || "Something went wrong.");
-            if (err.response && err.response.data) {
-                const errorText = new TextDecoder().decode(err.response.data);
-                console.error("Error response text:", errorText);
-            }
+            setError("Gagal mengekspor data.");
         } finally {
             setLoading(false);
         }
@@ -162,56 +115,46 @@ const ListMahsiswa = ({ daftarmahasiswa, message, base_url, flash }) => {
     const generate = async () => {
         setLoading(true);
         setError(null);
-        // console.log("hellow");
-
         try {
-            const response = await axios.post(
-                `${base_url}/api/admin/admin-sekolah/generate`
-            );
-            console.log("Response:", response); // Debug log
-        } catch (err) {
-            setError(err.response?.data?.message || "Samething went wrong.");
-            console.log("error:", err); // Debug log
-        } finally {
+            await axios.post(`${base_url}/api/admin/admin-sekolah/generate`);
             fetchData();
-            console.log("succesed"); // Debug log
-
+        } catch (err) {
+            setError(err.response?.data?.message || "Something went wrong.");
+        } finally {
             setLoading(false);
         }
     };
 
     useEffect(() => {
-        if (currentPage !== prevPage || message !== null) {
-            fetchData(); // Only fetch if currentPage is different from prevPage
-            setPrevPage(currentPage); // Update prevPage
+        if (currentPage !== prevPage) {
+            fetchData();
+            setPrevPage(currentPage);
         }
     }, [currentPage, prevPage]);
 
-    const handlePageChange = (page) => {
-        if (page >= 1 && page <= lastPage) {
-            setCurrentPage(page);
+    useEffect(() => {
+        if (flash.message) {
+            setNotifyStatus(flash.message.success ? "success" : "error");
+            setNotify(true);
         }
+    }, [flash.message]);
+
+    const handlePageChange = (page) => {
+        if (page >= 1 && page <= lastPage) setCurrentPage(page);
     };
 
     const toggleDropdown = (id) => {
         setDropdownOpen((prevOpen) => (prevOpen === id ? null : id));
     };
 
-    // Handle clicks outside the dropdown
     useEffect(() => {
         const handleClickOutside = (event) => {
-            if (
-                dropdownRef.current &&
-                !dropdownRef.current.contains(event.target)
-            ) {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
                 setDropdownOpen(null);
             }
         };
-
         document.addEventListener("mousedown", handleClickOutside);
-        return () => {
-            document.removeEventListener("mousedown", handleClickOutside);
-        };
+        return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
 
     const onDialogClose = () => {
@@ -219,422 +162,234 @@ const ListMahsiswa = ({ daftarmahasiswa, message, base_url, flash }) => {
         setIdObjToDelete(null);
     };
 
+    const handleOnDeleteClick = (id) => {
+        setOpenDialog(true);
+        setIdObjToDelete(id);
+    };
+
     const handleConfirmClick = (e) => {
         e.preventDefault();
-        // router.post(
-        //     `/admin/supervisor/${idObjToDelete}`,
-        //     { _method: "delete" },
-        //     { preserveScroll: true }
-        // );
+        deleteRecords(idObjToDelete);
         onDialogClose();
     };
 
-    useEffect(() => {
-        if (flash.message) {
-            console.log("notify");
-            if (flash.message.success) {
-                setNotifyStatus("success");
-            } else {
-                setNotifyStatus("error");
-            }
-        }
-        setNotify(true);
-    }, [flash.message]);
-
     const handleCloseNotify = (event, reason) => {
-        if (reason === "clickaway") {
-            return;
-        }
+        if (reason === "clickaway") return;
         setNotify(false);
     };
 
-    // console.log(tempat_ppl);
     return (
-        <section className="main flex">
-            <div className="sidebarWrapper flex">
-                <Sidebar tabId={4} />
-            </div>
-            <div className="flex w-full ml-72 flex-col">
-                <Header></Header>
-                <Head title="Daftar Mahasiswa" />
-                <div className="space"></div>
-                <div className="px-3">
-                    <div className="flex w-full justify-start gap-x-2 py-2">
-                        {/* <Button
-                            variant="contained"
-                            disableElevation
-                            sx={{ textTransform: "capitalize" }}
-                            onClick={(e) => {
-                                e.preventDefault();
-                                // router.visit("/admin/addmahasiswa");
-                            }}
-                        >
-                            Import
-                        </Button> */}
-                        <Button
-                            variant="contained"
-                            disableElevation
-                            disabled={loading}
-                            color="warning"
-                            sx={{ textTransform: "capitalize" }}
-                            onClick={(e) => {
-                                // e.preventDefault();
-                                generate();
-                            }}
-                        >
-                            Generate
-                        </Button>
-                        <Button
-                            variant="contained"
-                            color="error"
-                            disableElevation
-                            sx={{ textTransform: "capitalize" }}
-                            disabled={loading}
-                            onClick={(e) => {
-                                e.preventDefault();
-                                bulkDelete();
-                            }}
-                        >
-                            Bulk Delete
-                        </Button>
-                        <Button
-                            variant="contained"
-                            disableElevation
-                            disabled={loading}
-                            sx={{ textTransform: "capitalize" }}
-                            onClick={(e) => {
-                                e.preventDefault();
-                                exportExcel();
-                            }}
-                        >
-                            Export
-                        </Button>
-                    </div>
-                    <p>{error}</p>
-                    <div className="bg-white dark:bg-gray-800 relative shadow-md sm:rounded-lg overflow-hidden">
-                        <div className="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0 md:space-x-4 p-4">
-                            <div className="flex items-center w-full">
-                                <label for="simple-search" className="sr-only">
-                                    Search
-                                </label>
-                                <div className="relative w-full">
-                                    <input
-                                        type="text"
-                                        onChange={(e) => {
-                                            setSearchKey(e.target.value);
-                                        }}
-                                        id="simple-search"
-                                        className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-5 p-2.5  dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-                                        placeholder="Search Operator"
-                                        required
-                                    />
-                                </div>
-                                <button
-                                    onClick={() => {
-                                        setCurrentPage(1);
-                                        fetchData();
-                                    }}
-                                    className="p-2.5 ms-2 text-sm font-medium text-white bg-blue-700 rounded-lg border border-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
-                                >
-                                    <svg
-                                        className="w-4 h-4"
-                                        aria-hidden="true"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        fill="none"
-                                        viewBox="0 0 20 20"
-                                    >
-                                        <path
-                                            stroke="currentColor"
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            stroke-width="2"
-                                            d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"
-                                        />
-                                    </svg>
-                                    <span className="sr-only">Search</span>
-                                </button>
-                            </div>
+        <AdminLayout>
+            <Head title="Daftar Admin Sekolah" />
+            <div className="flex flex-col gap-5">
+                <PageBreadcrumb
+                    home="/admin/dashboard"
+                    pageTitle="Daftar Admin Sekolah"
+                />
+
+                <div className="p-4 border border-gray-200 bg-white rounded-2xl dark:border-gray-800 dark:bg-gray-900 lg:p-6">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                        <div className="flex flex-wrap gap-2">
+                            <Button
+                                variant="contained"
+                                color="warning"
+                                disabled={loading}
+                                size="small"
+                                sx={{ textTransform: "none", borderRadius: '8px' }}
+                                onClick={generate}
+                            >
+                                Generate
+                            </Button>
+                            <Button
+                                variant="contained"
+                                color="error"
+                                disabled={loading}
+                                size="small"
+                                sx={{ textTransform: "none", borderRadius: '8px' }}
+                                onClick={bulkDelete}
+                            >
+                                Bulk Delete
+                            </Button>
+                            <Button
+                                variant="contained"
+                                color="primary"
+                                disabled={loading}
+                                size="small"
+                                sx={{ textTransform: "none", borderRadius: '8px' }}
+                                onClick={exportExcel}
+                            >
+                                Export
+                            </Button>
                         </div>
-                        <div className="relative overflow-x-auto min-h-50">
-                            {loading && (
-                                <div className="absolute z-10 w-full h-full flex items-center justify-center bg-white/70">
-                                    <ThreeDot color="#4F61E3" size="medium" />
-                                </div>
-                            )}
 
-                            <table className="w-full relative text-sm text-left text-gray-500 dark:text-gray-400 ">
-                                <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                                    <tr>
-                                        <th scope="col" className="px-4 py-3">
-                                            No
-                                        </th>
-                                        <th scope="col" className="px-4 py-3">
-                                            Name
-                                        </th>
-                                        <th scope="col" className="px-4 py-3">
-                                            Email
-                                        </th>
-                                        <th scope="col" className="px-4 py-3">
-                                            Username
-                                        </th>
+                        <div className="relative w-full md:w-64">
+                            <input
+                                type="text"
+                                value={searchKey}
+                                onChange={(e) => setSearchKey(e.target.value)}
+                                onKeyPress={(e) => e.key === 'Enter' && fetchData()}
+                                placeholder="Cari Operator..."
+                                className="w-full rounded-lg border border-gray-300 py-2 pl-3 pr-10 text-sm focus:border-blue-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                            />
+                            <button
+                                onClick={fetchData}
+                                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-blue-600"
+                            >
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
 
-                                        <th scope="col" className="px-4 py-3">
-                                            <span className="sr-only">
-                                                Actions
-                                            </span>
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {dataRuang?.data?.map((item, index) => (
-                                        <tr
-                                            key={index}
-                                            className="border-b dark:border-gray-700"
-                                        >
-                                            <th
-                                                scope="row"
-                                                className="px-4 py-3 font-medium text-gray-900 whitespace-nowrap dark:text-white"
-                                            >
-                                                {item.row_index}
-                                            </th>
-                                            <td className="px-4 py-3">
-                                                {item?.nama_opt}
-                                            </td>
-                                            <td className="px-4 py-3">
-                                                {item?.email}
-                                            </td>
-                                            <td className="px-4 py-3">
-                                                {item?.username}
-                                            </td>
+                    {error && (
+                        <Alert severity="error" className="mb-4">
+                            {error}
+                        </Alert>
+                    )}
 
-                                            <td className="px-4 py-3 flex items-center justify-end">
+                    <div className="relative overflow-x-auto">
+                        {loading && (
+                            <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/50 dark:bg-gray-900/50">
+                                <ThreeDot color="#4F61E3" size="medium" />
+                            </div>
+                        )}
+
+                        <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                            <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-800 dark:text-gray-400">
+                                <tr>
+                                    <th className="px-4 py-3 font-semibold">No</th>
+                                    <th className="px-4 py-3 font-semibold">Nama Operator</th>
+                                    <th className="px-4 py-3 font-semibold">Email</th>
+                                    <th className="px-4 py-3 font-semibold">Username</th>
+                                    <th className="px-4 py-3 font-semibold text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                                {dataRuang?.data?.length > 0 ? (
+                                    dataRuang.data.map((item, index) => (
+                                        <tr key={index} className="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+                                            <td className="px-4 py-4 text-gray-900 dark:text-gray-300">{item.row_index}</td>
+                                            <td className="px-4 py-4 font-medium text-gray-900 dark:text-white">{item?.nama_opt}</td>
+                                            <td className="px-4 py-4">{item?.email}</td>
+                                            <td className="px-4 py-4">{item?.username}</td>
+                                            <td className="px-4 py-4 text-right relative">
                                                 <button
-                                                    onClick={() =>
-                                                        toggleDropdown(index)
-                                                    }
-                                                    className="inline-flex items-center p-0.5 text-sm font-medium text-center text-gray-500 hover:text-gray-800 rounded-lg focus:outline-none dark:text-gray-400 dark:hover:text-gray-100"
-                                                    type="button"
+                                                    onClick={() => toggleDropdown(index)}
+                                                    className="p-1 hover:bg-gray-100 rounded-full transition-colors dark:hover:bg-gray-700"
                                                 >
-                                                    <svg
-                                                        className="w-5 h-5 rotate-90"
-                                                        aria-hidden="true"
-                                                        fill="currentColor"
-                                                        viewBox="0 0 20 20"
-                                                        xmlns="http://www.w3.org/2000/svg"
-                                                    >
-                                                        <path d="M6 10a2 2 0 11-4 0 2 2 0 014 0zM12 10a2 2 0 11-4 0 2 2 0 014 0zM16 12a2 2 0 100-4 2 2 0 000 4z" />
+                                                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                                        <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
                                                     </svg>
                                                 </button>
                                                 {dropdownOpen === index && (
                                                     <div
                                                         ref={dropdownRef}
-                                                        className="z-999999 w-44 bg-white rounded divide-y divide-gray-100 shadow-4 dark:bg-gray-700 dark:divide-gray-600 absolute mt-2"
+                                                        className="absolute right-0 mt-2 w-36 z-50 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 py-1 overflow-hidden"
                                                     >
-                                                        <ul className="py-1 text-sm text-gray-700 dark:text-gray-200">
-                                                            <li>
-                                                                <a
-                                                                    onClick={() => {
-                                                                        router.get(
-                                                                            `/admin/users/student/edit/${item.email}`
-                                                                        );
-                                                                        setDropdownOpen(
-                                                                            null
-                                                                        );
-                                                                    }}
-                                                                    className="cursor-pointer block py-2 px-4 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
-                                                                >
-                                                                    Show
-                                                                </a>
-                                                            </li>
-                                                            {/* <li>
-                                                                <a
-                                                                    onClick={() => {
-                                                                        router.get(
-                                                                            `/admin/users/student/edit/${item.nim}`
-                                                                        );
-                                                                        setDropdownOpen(
-                                                                            null
-                                                                        );
-                                                                    }}
-                                                                    className="cursor-pointer block py-2 px-4 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
-                                                                >
-                                                                    Edit
-                                                                </a>
-                                                            </li> */}
-                                                        </ul>
-                                                        <div className="py-1">
-                                                            <a
-                                                                onClick={() => {
-                                                                    deleteRecords(
-                                                                        item.email
-                                                                    );
-
-                                                                    setDropdownOpen(
-                                                                        null
-                                                                    );
-                                                                }}
-                                                                className="cursor-pointer block py-2 px-4 text-sm text-red-600 bg-red-400/10 hover:bg-red-500/20 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white"
-                                                            >
-                                                                Delete
-                                                            </a>
-                                                        </div>
+                                                        <button
+                                                            onClick={() => router.get(`/admin/admin-sekolah/detail/${item.user_id}`)}
+                                                            className="w-full text-left px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2"
+                                                        >
+                                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                                                            Detail
+                                                        </button>
+                                                        <button
+                                                            onClick={() => handleOnDeleteClick(item.email)}
+                                                            className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 flex items-center gap-2"
+                                                        >
+                                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                                            Hapus
+                                                        </button>
                                                     </div>
                                                 )}
                                             </td>
                                         </tr>
-                                    ))}
-                                </tbody>
-                                <div className="h-16"></div>
-                            </table>
-                        </div>
-                        <nav
-                            className="flex flex-col md:flex-row justify-between items-start md:items-center space-y-3 md:space-y-0 p-4"
-                            aria-label="Table navigation"
-                        >
-                            <span className="flex gap-x-2 text-sm font-normal text-gray-500 dark:text-gray-400">
-                                Showing
-                                <span className="font-semibold text-gray-900 dark:text-white">
-                                    {`${
-                                        dataRuang.to -
-                                        dataRuang?.data?.length +
-                                        1
-                                    }-${dataRuang.to}`}
-                                </span>
-                                of
-                                <span className="font-semibold text-gray-900 dark:text-white">
-                                    {dataRuang.total}
-                                </span>
-                            </span>
-
-                            <ul className="inline-flex items-stretch -space-x-px">
-                                <li>
-                                    <a
-                                        onClick={() =>
-                                            handlePageChange(currentPage - 1)
-                                        }
-                                        disabled={currentPage === 1}
-                                        className="flex items-center cursor-pointer justify-center h-full py-1.5 px-3 ml-0 text-gray-500 bg-white rounded-l-lg border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
-                                    >
-                                        <span className="sr-only">
-                                            Previous
-                                        </span>
-                                        <svg
-                                            className="w-5 h-5"
-                                            aria-hidden="true"
-                                            fill="currentColor"
-                                            viewBox="0 0 20 20"
-                                            xmlns="http://www.w3.org/2000/svg"
-                                        >
-                                            <path
-                                                fill-rule="evenodd"
-                                                d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
-                                                clip-rule="evenodd"
-                                            />
-                                        </svg>
-                                    </a>
-                                </li>
-                                {visiblePages.map((item, index) =>
-                                    item === "..." ? (
-                                        <li key={index + 1}>
-                                            <button
-                                                className={`flex items-center justify-center py-2 px-3 border leading-tight text-gray-500 bg-white border-gray-300 hover:bg-gray-100 hover:text-gray-700`}
-                                            >
-                                                {item}
-                                            </button>
-                                        </li>
-                                    ) : (
-                                        <li key={index + 1}>
-                                            <button
-                                                className={`flex items-center justify-center py-2 px-3 border leading-tight ${
-                                                    currentPage === item
-                                                        ? "text-blue-600 bg-blue-50 border-blue-300"
-                                                        : "text-gray-500 bg-white border-gray-300 hover:bg-gray-100 hover:text-gray-700"
-                                                }`}
-                                                onClick={() =>
-                                                    handlePageChange(item)
-                                                }
-                                            >
-                                                {item}
-                                            </button>
-                                        </li>
-                                    )
+                                    ))
+                                ) : (
+                                    <tr>
+                                        <td colSpan="5" className="px-4 py-8 text-center text-gray-400">Data tidak ditemukan.</td>
+                                    </tr>
                                 )}
+                            </tbody>
+                        </table>
+                    </div>
 
-                                <li>
-                                    <a
-                                        onClick={() =>
-                                            handlePageChange(currentPage + 1)
-                                        }
-                                        disabled={currentPage === lastPage}
-                                        className="flex items-center justify-center h-full py-1.5 px-3 leading-tight text-gray-500 bg-white rounded-r-lg border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
-                                    >
-                                        <span className="sr-only">Next</span>
-                                        <svg
-                                            className="w-5 h-5"
-                                            aria-hidden="true"
-                                            fill="currentColor"
-                                            viewBox="0 0 20 20"
-                                            xmlns="http://www.w3.org/2000/svg"
-                                        >
-                                            <path
-                                                fill-rule="evenodd"
-                                                d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-                                                clip-rule="evenodd"
-                                            />
-                                        </svg>
-                                    </a>
-                                </li>
-                            </ul>
-                        </nav>
+                    {/* Pagination */}
+                    <div className="flex flex-col md:flex-row justify-between items-center gap-4 mt-6">
+                        <p className="text-sm text-gray-500">
+                            Menampilkan {dataRuang.from || 0} sampai {dataRuang.to || 0} dari {dataRuang.total || 0} data
+                        </p>
+                        <div className="flex items-center gap-1">
+                            <button
+                                onClick={() => handlePageChange(currentPage - 1)}
+                                disabled={currentPage === 1}
+                                className="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:hover:bg-gray-800"
+                            >
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" /></svg>
+                            </button>
+                            {visiblePages.map((p, i) => (
+                                <button
+                                    key={i}
+                                    onClick={() => typeof p === 'number' && handlePageChange(p)}
+                                    className={`w-9 h-9 rounded-lg text-sm font-medium transition-colors ${
+                                        currentPage === p
+                                            ? "bg-blue-600 text-white"
+                                            : "hover:bg-gray-100 dark:hover:bg-gray-800 dark:text-gray-400"
+                                    }`}
+                                >
+                                    {p}
+                                </button>
+                            ))}
+                            <button
+                                onClick={() => handlePageChange(currentPage + 1)}
+                                disabled={currentPage === lastPage}
+                                className="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:hover:bg-gray-800"
+                            >
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /></svg>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
+
             <Modal show={openDialog} closeable={true} onClose={onDialogClose}>
-                <div className="p-3">
-                    <ul className=" flex flex-col">
-                        <li className="text-md font-bold">
-                            Yakin ingin menghapus
-                        </li>
-                        <li className="text-sm mt-3">
-                            Data yang sudah dihapus tidak bisa dikembalikan
-                        </li>
-                        <li className="text-sm mt-3 flex justify-end gap-x-4 w-full">
-                            <button
-                                className="flex ring-1 ring-blue-500 rounded-md p-2 text-blue-500 hover:bg-blue-500/10"
-                                onClick={(e) => handleConfirmClick(e)}
-                            >
-                                yakin
-                            </button>
-                            <button
-                                className="flex ring-1 bg-blue-500 rounded-md p-2 text-white hover:bg-blue-500/90"
-                                onClick={onDialogClose}
-                            >
-                                tidak
-                            </button>
-                        </li>
-                    </ul>
+                <div className="p-6">
+                    <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+                        Yakin ingin menghapus
+                    </h2>
+                    <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
+                        Data yang sudah dihapus tidak bisa dikembalikan
+                    </p>
+                    <div className="mt-6 flex justify-end gap-3">
+                        <button
+                            className="px-6 py-2 text-sm font-medium text-blue-600 bg-white border border-blue-600 rounded-lg hover:bg-blue-50 transition-all"
+                            onClick={handleConfirmClick}
+                        >
+                            yakin
+                        </button>
+                        <button
+                            className="px-6 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-all"
+                            onClick={onDialogClose}
+                        >
+                            tidak
+                        </button>
+                    </div>
                 </div>
             </Modal>
+
             <Snackbar
                 open={notify}
-                anchorOrigin={{
-                    vertical: "top",
-                    horizontal: "right",
-                }}
-                autoHideDuration={2000}
+                autoHideDuration={3000}
                 onClose={handleCloseNotify}
+                anchorOrigin={{ vertical: "top", horizontal: "right" }}
             >
-                <Alert
-                    onClose={handleCloseNotify}
-                    severity={notifyStatus}
-                    variant="filled"
-                    sx={{ width: "100%" }}
-                >
+                <Alert severity={notifyStatus} variant="filled" onClose={handleCloseNotify}>
                     {flash.message && flash.message[notifyStatus]}
                 </Alert>
             </Snackbar>
-        </section>
+        </AdminLayout>
     );
 };
 
-export default ListMahsiswa;
+export default ListAdminSekolah;

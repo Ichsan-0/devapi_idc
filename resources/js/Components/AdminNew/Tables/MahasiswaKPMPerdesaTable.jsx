@@ -63,6 +63,9 @@ const MahasiswaKPMPerdesaTable = () => {
     const [allStudent, setAllStudent] = useState([]);
     const [studentSearchQuery, setStudentSearchQueary] = useState(null);
     const [open, setOpen] = useState(false);
+    const [daftarProdi, setDaftarProdi] = useState([]);
+    const [selectedProdiId, setSelectedProdiId] = useState("");
+    const [studentSearchPage, setStudentSearchPage] = useState(1);
 
     const debounceRef = useRef(null);
 
@@ -87,13 +90,15 @@ const MahasiswaKPMPerdesaTable = () => {
         setCurrentPage(1);
     };
 
-    useEffect(()=>{
-        const currentTempatKPM = tempatKPM.find((item) => item.id == x);
-        setSelectedTempatKPM(currentTempatKPM || null);
-        setFormData({...formData, id_desa:currentTempatKPM?.id});
-        console.log('test : ', currentTempatKPM);
-
-    }, [tempatKPM]);
+    useEffect(() => {
+        if (selectedTempatKPM) {
+            setFormData({ ...formData, id_desa: selectedTempatKPM.id });
+            console.log('Current Location Stats:', {
+                terisi: selectedTempatKPM.terisi,
+                quota: selectedTempatKPM.qouta
+            });
+        }
+    }, [selectedTempatKPM]);
 
     useEffect(() => {
         const totalCount = daftarMahasiswa?.total ?? 0;
@@ -179,10 +184,10 @@ const MahasiswaKPMPerdesaTable = () => {
 
     const getTempatKPM = async () => {
         try {
-            const res = await axios.get(`${config.base_url}/api/tempatkpm`);
-            setTempatKPM(res.data?.data || []);
+            const res = await axios.get(`${config.base_url}/api/tempatkpm/${x}`);
+            setSelectedTempatKPM(res.data?.data || null);
         } catch (e) {
-            console.log(e);
+            console.log("Error fetching location detail:", e);
         }
     };
 
@@ -211,18 +216,31 @@ const MahasiswaKPMPerdesaTable = () => {
         }
     };
 
-    const fetchStudent = async () => {
-        if (!studentSearchQuery) {
-            setAllStudent([]);
-            return;
+    const fetchProdi = async () => {
+        try {
+            const response = await axios.get(`${config.base_url}/api/prodi`);
+            setDaftarProdi(response.data.data || []);
+        } catch (error) {
+            console.error("Error fetching prodi:", error);
         }
+    };
 
+    const fetchStudent = async (page = 1) => {
         setLoading(true);
         try {
+            const params = {
+                search: studentSearchQuery || "",
+                prodi_id: selectedProdiId || "",
+                id_tempat_kpm: x,
+                page: page,
+                perPage: 5
+            };
             const response = await axios.get(
-                `${config.base_url}/api/admin/student?search=${studentSearchQuery}`
+                `${config.base_url}/api/admin/student`,
+                { params }
             );
-            setAllStudent(response.data.data || []);
+            setAllStudent(response.data || { data: [] });
+            setStudentSearchPage(page);
         } catch (error) {
             console.error("Error fetching data:", error);
         } finally {
@@ -236,9 +254,9 @@ const MahasiswaKPMPerdesaTable = () => {
         }
 
         debounceRef.current = setTimeout(() => {
-            fetchStudent();
+            fetchStudent(1);
         }, 500);
-    }, [studentSearchQuery]);
+    }, [studentSearchQuery, selectedProdiId]);
 
     useEffect(() => {
         // if (daftarMahasiswa?.data?.length > 0) {
@@ -249,6 +267,8 @@ const MahasiswaKPMPerdesaTable = () => {
     useEffect(() => {
         getTempatKPM();
         getMahasiswa();
+        fetchProdi();
+        fetchStudent(1);
     }, []);
 
     const handleSearchChange = (e) => {
@@ -346,7 +366,14 @@ const MahasiswaKPMPerdesaTable = () => {
                             />
                         </div>
 
-                        <Button onClick={openModal}>Tambah</Button>
+                        <Button 
+                            onClick={openModal}
+                            disabled={selectedTempatKPM && (parseInt(selectedTempatKPM.terisi) || 0) >= (parseInt(selectedTempatKPM.qouta) || 0)}
+                        >
+                            {selectedTempatKPM && (parseInt(selectedTempatKPM.terisi) || 0) >= (parseInt(selectedTempatKPM.qouta) || 0)
+                                ? "Penuh" 
+                                : "Tambah Lamaran"}
+                        </Button>
                     </div>
                 </div>
                 <div className="w-full max-h-[500px] overflow-auto">
@@ -486,230 +513,198 @@ const MahasiswaKPMPerdesaTable = () => {
                 onClose={closeModal}
             >
                 <div className="no-scrollbar relative w-full max-w-[700px] overflow-y-auto rounded-3xl bg-white p-4 dark:bg-gray-900 lg:p-11">
-                    <div className="px-2 pr-14">
-                        <h4 className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90">
+                    <div className="px-2 pr-14 flex justify-between items-center">
+                        <h4 className="text-2xl font-semibold text-gray-800 dark:text-white/90">
                             Tambah Lamaran
                         </h4>
-                    </div>
-                    <form className="flex flex-col" onSubmit={handleSave}>
-                        <div className="custom-scrollbar h-[450px] overflow-y-auto px-2 pb-3">
-                            <div className="mt-7">
-                                <h5 className="mb-5 text-lg font-medium text-gray-800 dark:text-white/90 lg:mb-6">
-                                    Informasi Lamaran
-                                </h5>
-
-                                <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2">
-                                    <div className="flex flex-col w-full">
-                                        <Autocomplete
-                                            open={open}
-                                            onOpen={() => setOpen(true)}
-                                            onClose={() => setOpen(false)}
-                                            options={allStudent}
-                                            getOptionLabel={(option) =>
-                                                option.name || ""
-                                            } // adapt for your API
-                                            loading={loading}
-                                            onInputChange={(event, value) =>
-                                                setStudentSearchQueary(value)
-                                            }
-                                            onChange={(event, value) => {
-                                                setFormData({
-                                                    ...formData,
-                                                    username_mahasiswa:
-                                                        value.username,
-                                                });
-                                            }}
-                                            renderOption={(
-                                                    props,
-                                                    option
-                                                ) => (
-                                                    <li
-                                                        {...props}
-                                                        key={option?.username}
-                                                    >
-                                                        <div>
-                                                            <p>
-                                                                {option?.name}
-                                                            </p>
-                                                            <p>
-                                                                NIM:{" "}
-                                                                {
-                                                                    option?.username
-                                                                }
-                                                            </p>
-                                                        </div>
-                                                    </li>
-                                                )}
-                                            renderInput={(params) => (
-                                                <TextField
-                                                    {...params}
-                                                    label="Student"
-                                                    sx={{
-                                                        "& .MuiOutlinedInput-root.Mui-focused":
-                                                            {
-                                                                outline: "none",
-                                                                boxShadow:
-                                                                    "none",
-                                                            },
-                                                        "& .MuiInputBase-input:focus":
-                                                            {
-                                                                outline: "none",
-                                                                boxShadow:
-                                                                    "none",
-                                                            },
-                                                    }}
-                                                    InputProps={{
-                                                        ...params.InputProps,
-                                                        endAdornment: (
-                                                            <>
-                                                                {loading ? (
-                                                                    <CircularProgress
-                                                                        size={
-                                                                            20
-                                                                        }
-                                                                    />
-                                                                ) : null}
-                                                                {
-                                                                    params
-                                                                        .InputProps
-                                                                        .endAdornment
-                                                                }
-                                                            </>
-                                                        ),
-                                                    }}
-                                                />
-                                            )}
-                                        />
-
-                                        {/* {errors.regency && (
-                                            <InputError
-                                                message={errors.regency}
-                                            />
-                                        )} */}
-                                    </div>
-                                    <div className="flex flex-col w-full">
-                                        <Autocomplete
-                                            id="tempat-kpm"
-                                            name="tempat-kpm"
-                                            sx={{ width: "100%" }}
-                                            value={selectedTempatKPM}
-                                            options={tempatKPM}
-                                            getOptionLabel={(option) =>
-                                                option.name
-                                            }
-                                            onChange={(e, value) => {
-                                                setSelectedTempatKPM(value);
-                                                setFormData({
-                                                    ...formData,
-                                                    id_desa: value.id,
-                                                });
-                                            }}
-                                            renderInput={(params) => (
-                                                <TextField
-                                                    {...params}
-                                                    label="Desa"
-                                                    sx={{
-                                                        "& .MuiOutlinedInput-root.Mui-focused":
-                                                            {
-                                                                outline: "none",
-                                                                boxShadow:
-                                                                    "none",
-                                                            },
-                                                        "& .MuiInputBase-input:focus":
-                                                            {
-                                                                outline: "none",
-                                                                boxShadow:
-                                                                    "none",
-                                                            },
-                                                    }}
-                                                />
-                                            )}
-                                        ></Autocomplete>
-                                        {/* {errors.regency && (
-                                            <InputError
-                                                message={errors.regency}
-                                            />
-                                        )} */}
+                        <div className="flex items-center gap-4">
+                            {selectedTempatKPM && (
+                                <div className="flex flex-wrap gap-2 items-center">
+                                    {/* Total Quota Badge */}
+                                    <div className={`px-3 py-1 rounded-full text-[10px] lg:text-xs font-medium ${
+                                        (parseInt(selectedTempatKPM.terisi) || 0) >= (parseInt(selectedTempatKPM.qouta) || 0)
+                                            ? "bg-red-100 text-red-600"
+                                            : "bg-blue-100 text-blue-600"
+                                    }`}>
+                                        Total: {selectedTempatKPM.terisi || 0} / {selectedTempatKPM.qouta}
                                     </div>
 
-                                    <div className="flex flex-col w-full">
-                                        <TextField
-                                            id="keterangan"
-                                            name="keterangan"
-                                            value={formData.keterangan}
-                                            label="Keterangan"
-                                            placeholder="Keterangan"
-                                            onChange={(e) => {
-                                                setFormData({
-                                                    ...formData,
-                                                    keterangan: e.target.value,
-                                                });
-                                            }}
-                                            multiline
-                                            sx={{
-                                                "& .MuiOutlinedInput-root.Mui-focused":
-                                                    {
-                                                        outline: "none",
-                                                        boxShadow: "none",
-                                                    },
-                                                "& .MuiInputBase-input:focus": {
-                                                    outline: "none",
-                                                    boxShadow: "none",
-                                                },
-                                            }}
-                                        ></TextField>
+                                    {/* Male Quota Badge */}
+                                    <div className={`px-3 py-1 rounded-full text-[10px] lg:text-xs font-medium ${
+                                        (parseInt(selectedTempatKPM.jumlah_pria) || 0) >= (parseInt(selectedTempatKPM.quota_lk) || 0)
+                                            ? "bg-rose-100 text-rose-600"
+                                            : "bg-indigo-50 text-indigo-600 border border-indigo-100"
+                                    }`}>
+                                        ♂ Pria: {selectedTempatKPM.jumlah_pria || 0} / {selectedTempatKPM.quota_lk || 0}
                                     </div>
-                                    <div className="flex flex-col w-full">
-                                        <FormControl fullWidth>
-                                            <InputLabel id="status">
-                                                Status
-                                            </InputLabel>
-                                            <Select
-                                                labelId="status"
-                                                id="status"
-                                                value={formData.status}
-                                                label="Status"
-                                                onChange={(e) =>
-                                                    setFormData({
-                                                        ...formData,
-                                                        status: e.target.value,
-                                                    })
-                                                }
-                                            >
-                                                <MenuItem value={"submitted"}>
-                                                    Direview
-                                                </MenuItem>
-                                                <MenuItem value={"accepted"}>
-                                                    Diterima
-                                                </MenuItem>
-                                                <MenuItem value={"rejected"}>
-                                                    Ditolak
-                                                </MenuItem>
-                                            </Select>
-                                        </FormControl>
+
+                                    {/* Female Quota Badge */}
+                                    <div className={`px-3 py-1 rounded-full text-[10px] lg:text-xs font-medium ${
+                                        (parseInt(selectedTempatKPM.jumlah_wanita) || 0) >= (parseInt(selectedTempatKPM.quota_pr) || 0)
+                                            ? "bg-rose-100 text-rose-600"
+                                            : "bg-pink-50 text-pink-600 border border-pink-100"
+                                    }`}>
+                                        ♀ Wanita: {selectedTempatKPM.jumlah_wanita || 0} / {selectedTempatKPM.quota_pr || 0}
                                     </div>
                                 </div>
+                            )}
+                            <button onClick={closeModal} className="text-gray-500 hover:text-gray-700">
+                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div className="mt-7 px-2">
+                        {selectedTempatKPM && (parseInt(selectedTempatKPM.terisi) || 0) >= (parseInt(selectedTempatKPM.qouta) || 0) && (
+                            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm flex items-center gap-3">
+                                <svg className="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                                </svg>
+                                <span>Informasi: Kuota penempatan untuk lokasi ini sudah penuh. Anda tidak dapat menambahkan mahasiswa lagi.</span>
+                            </div>
+                        )}
+                        <div className="flex flex-col md:flex-row gap-4 mb-6">
+                            <div className="flex-1">
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-400 mb-2">
+                                    Cari Mahasiswa (Nama atau NIM)
+                                </label>
+                                <div className="relative">
+                                    <input
+                                        type="text"
+                                        className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                                        placeholder="Ketik nama atau NIM..."
+                                        value={studentSearchQuery || ""}
+                                        onChange={(e) => setStudentSearchQueary(e.target.value)}
+                                    />
+                                    {loading && (
+                                        <div className="absolute right-3 top-2.5">
+                                            <CircularProgress size={20} />
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                            <div className="w-full md:w-64">
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-400 mb-2">
+                                    Filter Prodi
+                                </label>
+                                <select
+                                    className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                                    value={selectedProdiId}
+                                    onChange={(e) => setSelectedProdiId(e.target.value)}
+                                >
+                                    <option value="">Semua Prodi</option>
+                                    {daftarProdi.map((prodi) => (
+                                        <option key={prodi.id} value={prodi.id}>
+                                            {prodi.name}
+                                        </option>
+                                    ))}
+                                </select>
                             </div>
                         </div>
-                        <div className="flex items-center gap-3 px-2 mt-6 lg:justify-end">
-                            <Button
-                                size="sm"
-                                variant="outline"
-                                startIcon={<PlusIcon />}
-                                onClick={closeModal}
-                            >
-                                Close
-                            </Button>
-                            <Button
-                                disabled={loading}
-                                className="relative"
-                                size="sm"
-                                type="submit"
-                            >
-                                {loading ? <LoaderOnButton /> : "Save Changes"}
-                            </Button>
+
+                        <div className="custom-scrollbar max-h-[400px] overflow-y-auto border border-gray-100 rounded-xl dark:border-gray-800">
+                            {allStudent?.data?.length > 0 ? (
+                                <>
+                                    <table className="min-w-full divide-y divide-gray-100 dark:divide-gray-800">
+                                        <thead className="bg-gray-50 dark:bg-gray-800/50">
+                                            <tr>
+                                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mahasiswa</th>
+                                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Prodi</th>
+                                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">L/P</th>
+                                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="bg-white divide-y divide-gray-100 dark:bg-gray-900 dark:divide-gray-800">
+                                            {allStudent.data.map((student) => (
+                                                <tr key={student.nim} className="hover:bg-gray-50 dark:hover:bg-white/[0.02]">
+                                                    <td className="px-4 py-3">
+                                                        <div className="text-sm font-medium text-gray-900 dark:text-white">{student.name}</div>
+                                                        <div className="text-xs text-gray-500 dark:text-gray-400">NIM: {student.nim}</div>
+                                                    </td>
+                                                    <td className="px-4 py-3">
+                                                        <div className="text-xs text-gray-600 dark:text-gray-400">{student.nama_prodi || "-"}</div>
+                                                    </td>
+                                                    <td className="px-4 py-3">
+                                                        <div className="text-xs text-gray-600 dark:text-gray-400">{student.jk || "-"}</div>
+                                                    </td>
+                                                    <td className="px-4 py-3 text-right">
+                                                        {student.is_applied ? (
+                                                            <span className="text-xs font-medium text-brand-600 bg-brand-50 px-2 py-1 rounded-md">
+                                                                {student.application_status === 'accepted' ? 'Diterima' : 'Sudah Melamar'}
+                                                            </span>
+                                                        ) : (
+                                                            (() => {
+                                                                const isTotalFull = (parseInt(selectedTempatKPM?.terisi) || 0) >= (parseInt(selectedTempatKPM?.qouta) || 0);
+                                                                const isMaleFull = student.jk === 'Pria' && (parseInt(selectedTempatKPM?.jumlah_pria) || 0) >= (parseInt(selectedTempatKPM?.quota_lk) || 0);
+                                                                const isFemaleFull = student.jk === 'Wanita' && (parseInt(selectedTempatKPM?.jumlah_wanita) || 0) >= (parseInt(selectedTempatKPM?.quota_pr) || 0);
+                                                                const isGenderFull = isMaleFull || isFemaleFull;
+
+                                                                return (
+                                                                    <Button
+                                                                        size="sm"
+                                                                        disabled={isTotalFull || isGenderFull}
+                                                                        onClick={async () => {
+                                                                            try {
+                                                                                setLoading(true);
+                                                                                const payload = new FormData();
+                                                                                payload.append("username_mahasiswa", student.nim);
+                                                                                payload.append("id_desa", x);
+                                                                                payload.append("status", "accepted");
+                                                                                payload.append("keterangan", "Ditambahkan oleh Admin");
+
+                                                                                await axios.post(`${config.base_url}/api/kpm/lamaran`, payload);
+                                                                                getMahasiswa();
+                                                                                getTempatKPM();
+                                                                                fetchStudent(studentSearchPage); // Refresh current search results
+                                                                            } catch (error) {
+                                                                                console.error("Failed to add:", error);
+                                                                            } finally {
+                                                                                setLoading(false);
+                                                                            }
+                                                                        }}
+                                                                    >
+                                                                        {isTotalFull ? "Penuh" : (isGenderFull ? `Penuh (${student.jk})` : "Tambah")}
+                                                                    </Button>
+                                                                );
+                                                            })()
+                                                        )}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                    {allStudent.last_page > 1 && (
+                                        <div className="p-4 border-t border-gray-100 dark:border-gray-800 flex justify-center gap-2">
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                disabled={allStudent.current_page === 1}
+                                                onClick={() => fetchStudent(allStudent.current_page - 1)}
+                                            >
+                                                Prev
+                                            </Button>
+                                            <span className="text-sm text-gray-500 flex items-center px-2">
+                                                {allStudent.current_page} / {allStudent.last_page}
+                                            </span>
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                disabled={allStudent.current_page === allStudent.last_page}
+                                                onClick={() => fetchStudent(allStudent.current_page + 1)}
+                                            >
+                                                Next
+                                            </Button>
+                                        </div>
+                                    )}
+                                </>
+                            ) : (
+                                <div className="p-8 text-center text-gray-500 dark:text-gray-400 text-sm">
+                                    {(studentSearchQuery || selectedProdiId) ? "Mahasiswa tidak ditemukan" : "Silahkan cari mahasiswa atau pilih prodi"}
+                                </div>
+                            )}
                         </div>
-                    </form>
+                    </div>
                 </div>
             </DynamicModal>
             <DynamicModal

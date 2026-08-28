@@ -172,7 +172,7 @@ const TugasMahasiswa = ({ base_url, data, auth }) => {
         getPrivateComment();
     }, [currentMahasiswa]);
 
-    const renderMainContent = () => {privateCommentData
+    const renderMainContent = () => {
         return (
             <div className="flex flex-col gap-y-3 w-full top-24 sticky overflow-y-auto h-[calc(100vh-6rem)]">
                 <div className="flex bg-[#f7f5f3] flex-row items-center gap-x-2 font-normal ml-14 p-4 border rounded-2xl">
@@ -193,10 +193,10 @@ const TugasMahasiswa = ({ base_url, data, auth }) => {
                                 <Worker workerUrl="https://unpkg.com/pdfjs-dist@3.4.120/build/pdf.worker.min.js">
                                     <Viewer
                                         plugins={[defaultLayoutPluginInstance]}
-                                        fileUrl={`${base_url}/storage/${currentMahasiswa.link.replace(
+                                        fileUrl={`${base_url}/storage/${currentMahasiswa?.link?.replace(
                                             /^public\//,
                                             ""
-                                        )}`}
+                                        ) || ""}`}
                                         renderLoader={(percentages) => (
                                             <div
                                                 style={{
@@ -228,7 +228,7 @@ const TugasMahasiswa = ({ base_url, data, auth }) => {
                                 <Button
                                     onClick={() =>
                                         window.open(
-                                            currentMahasiswa?.link,
+                                            currentMahasiswa?.link || "",
                                             "_blank",
 
                                             `width=${
@@ -260,8 +260,10 @@ const TugasMahasiswa = ({ base_url, data, auth }) => {
                             src={notFound}
                             className="w-80 h-80 bg-cover"
                         ></img>
-                        <p className="font-bold">
-                            Silakan pilih salah satu mahasiswa
+                        <p className="font-bold text-gray-500">
+                            {studentSubmissionData.length === 0 
+                                ? "Tidak ada mahasiswa di kelas ini" 
+                                : "Silakan pilih salah satu mahasiswa dari daftar di samping"}
                         </p>
                     </div>
                 )}

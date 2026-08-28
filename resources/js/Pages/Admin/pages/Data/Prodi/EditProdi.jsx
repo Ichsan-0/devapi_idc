@@ -1,12 +1,11 @@
-import React from "react";
-
-import Sidebar from "@/Components/admin/Sidebar/Sidebar";
-import Header from "@/Components/admin/Header/Header";
-import { Breadcrumbs, Button, TextField } from "@mui/material";
-
+import React, { useState } from "react";
 import { Head, Link, router, useForm } from "@inertiajs/react";
-import { useState } from "react";
+import { Breadcrumbs, Button, TextField } from "@mui/material";
 import { NavigateNext } from "@mui/icons-material";
+
+import AdminLayout from "@/Layouts/Admin/AdminLayout";
+import PageBreadcrumb from "@/Components/PageBreadcrumb";
+import Card from "@/Components/Card";
 
 const EditProdi = ({ prodi }) => {
     const [name, setName] = useState(prodi?.name || null);
@@ -32,48 +31,50 @@ const EditProdi = ({ prodi }) => {
         setData("kode", e.target.value);
     };
     return (
-        <section className="main flex">
+        <AdminLayout>
             <Head title="Edit Prodi" />
-            <div className="sidebarWrapper flex">
-                <Sidebar tabId={1} />
-            </div>
-            <div className="flex w-full ml-72 flex-col">
-                <Header></Header>
-                <div className="space"></div>
-                <div className="px-3 ">
+            <div className="flex flex-col">
+                <div className="mb-4">
                     <Breadcrumbs separator={<NavigateNext fontSize="small" />}>
-                        <Link href="/admin/daftarprodi">Prodi</Link>
-                        <Link>Edit</Link>
+                        <Link href="/admin/daftarprodi" className="text-blue-600 hover:underline">Prodi</Link>
+                        <span className="text-gray-500">Edit</span>
                     </Breadcrumbs>
-                    <div className="flex w-full  py-2">
+                </div>
+                
+                <Card title="Edit Program Studi">
+                    <div className="flex w-full py-2">
                         <form
-                            className="flex flex-col gap-y-3 w-full"
+                            className="flex flex-col gap-y-4 w-full"
                             onSubmit={submit}
                         >
                             <div className="flex w-full">
                                 <TextField
                                     fullWidth
+                                    label="Nama Prodi"
+                                    placeholder="Nama Prodi"
                                     value={name}
                                     onChange={(e) => handleNamaChange(e)}
-                                ></TextField>
+                                />
                             </div>
                             <div className="flex w-full">
                                 <TextField
                                     fullWidth
+                                    label="Kode Prodi"
+                                    placeholder="Kode Prodi"
                                     value={code}
                                     onChange={(e) => handleCodeChange(e)}
-                                ></TextField>
+                                />
                             </div>
-                            <div>
-                                <Button variant="contained" type="submit">
-                                    Submit
+                            <div className="mt-2">
+                                <Button variant="contained" type="submit" disabled={processing} disableElevation sx={{ py: 1.5, px: 4, textTransform: 'none', fontWeight: 600 }}>
+                                    Simpan Perubahan
                                 </Button>
                             </div>
                         </form>
                     </div>
-                </div>
+                </Card>
             </div>
-        </section>
+        </AdminLayout>
     );
 };
 

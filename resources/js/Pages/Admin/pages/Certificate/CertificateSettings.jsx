@@ -5,6 +5,10 @@ import {
     Alert,
     Button,
     FormControlLabel,
+    FormControl,
+    InputLabel,
+    MenuItem,
+    Select,
     Snackbar,
     Switch,
     TextField,
@@ -15,19 +19,20 @@ import { useEffect } from "react";
 import AdminLayout from "@/Layouts/Admin/AdminLayout";
 import { ThreeDot } from "react-loading-indicators";
 
-const CertificateSettings = ({}) => {
+const CertificateSettings = ({ gelombang_list }) => {
     const [notify, setNotify] = useState(false);
     const [notifyStatus, setNotifyStatus] = useState("default");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
-    const [kodeUniv, setKodeUniv] = useState(null);
-    const [kodeIDC, setKodeIDC] = useState(null);
-    const [kodeJenisSurat, setKodeJenisSurat] = useState(null);
-    const [bulanTahun, setBulanTahun] = useState(null);
+    const [selectedGelombang, setSelectedGelombang] = useState(gelombang_list?.[0]?.id || "");
+    const [kodeUniv, setKodeUniv] = useState("");
+    const [kodeIDC, setKodeIDC] = useState("");
+    const [kodeJenisSurat, setKodeJenisSurat] = useState("");
+    const [bulanTahun, setBulanTahun] = useState("");
     const [openPrintCertificate, setOpenPrintCertificate] = useState(false);
     const [notifMsg, setNotifMsg] = useState(null);
-    const [baseNumber, setBaseNumber] = useState(null);
-    const [tangalSurat, setTanggalSurat] = useState(null);
+    const [baseNumber, setBaseNumber] = useState("");
+    const [tangalSurat, setTanggalSurat] = useState("");
 
     const fetchData = async () => {
         setLoading(true);
@@ -36,7 +41,11 @@ const CertificateSettings = ({}) => {
         try {
             const response = await axios.get(
                 `/api/admin/certificate/setting`,
-                {}
+                {
+                    params: {
+                        id_gelombang: selectedGelombang
+                    }
+                }
             );
             console.log("certificate setting: ", response);
             const settingData = response.data?.data?.settings;
@@ -45,9 +54,17 @@ const CertificateSettings = ({}) => {
                 setKodeIDC(settingData?.kode_idc);
                 setKodeJenisSurat(settingData?.kode_jenis_surat);
                 setBulanTahun(settingData?.bulan_tahun);
-                setOpenPrintCertificate(settingData.open_print_certificate);
-                setBaseNumber(settingData?.base_number);
-                setTanggalSurat(settingData?.tanggal_surat);
+                setOpenPrintCertificate(settingData.open_print_certificate == 1);
+                setBaseNumber(settingData?.base_number || "");
+                setTanggalSurat(settingData?.tanggal_surat || "");
+            } else {
+                setKodeUniv("");
+                setKodeIDC("");
+                setKodeJenisSurat("");
+                setBulanTahun("");
+                setOpenPrintCertificate(false);
+                setBaseNumber("");
+                setTanggalSurat("");
             }
         } catch (err) {
             setError(err.message || "Something went wrong.");
@@ -71,6 +88,7 @@ const CertificateSettings = ({}) => {
             formData.append("open_print_certificate", openPrintCertificate ? 1 : 0);
             formData.append('base_number', baseNumber);
             formData.append('tanggal_surat', tangalSurat);
+            formData.append('id_gelombang', selectedGelombang);
             const response = await axios.post(
                 `/api/admin/certificate/setting`,
                 formData
@@ -140,8 +158,10 @@ const CertificateSettings = ({}) => {
     }
 
     useEffect(() => {
-        fetchData();
-    }, []);
+        if (selectedGelombang) {
+            fetchData();
+        }
+    }, [selectedGelombang]);
 
     return (
         <AdminLayout className="main flex">
@@ -157,6 +177,24 @@ const CertificateSettings = ({}) => {
                 <div className="flex flex-col px-3 gap-y-3">
                     {error && <Alert severity="error">{error}</Alert>}
                     <div className="flex flex-col bg-white">
+                        <div className="p-5 border-b border-gray-100">
+                            <FormControl fullWidth>
+                                <InputLabel id="gelombang-select-label">Pilih Gelombang</InputLabel>
+                                <Select
+                                    labelId="gelombang-select-label"
+                                    id="gelombang-select"
+                                    value={selectedGelombang}
+                                    label="Pilih Gelombang"
+                                    onChange={(e) => setSelectedGelombang(e.target.value)}
+                                >
+                                    {gelombang_list?.map((item) => (
+                                        <MenuItem key={item.id} value={item.id}>
+                                            {item.name} ({item.tahun})
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 w-full rounded-md  gap-3 p-5">
                             <div>
                                 <TextField
@@ -164,6 +202,7 @@ const CertificateSettings = ({}) => {
                                     value={baseNumber}
                                     label="Base Number"
                                     onChange={(e) => handleBaseNumberChange(e)}
+                                    InputLabelProps={{ shrink: true }}
                                     sx={{
                                         "& .MuiOutlinedInput-root.Mui-focused":
                                             {
@@ -183,6 +222,7 @@ const CertificateSettings = ({}) => {
                                     value={kodeUniv}
                                     label="Kode Universitas"
                                     onChange={(e) => handleKodeUnivChange(e)}
+                                    InputLabelProps={{ shrink: true }}
                                     sx={{
                                         "& .MuiOutlinedInput-root.Mui-focused":
                                             {
@@ -202,6 +242,7 @@ const CertificateSettings = ({}) => {
                                     value={kodeIDC}
                                     label="Kode IDC"
                                     onChange={(e) => handleKodeIDCChange(e)}
+                                    InputLabelProps={{ shrink: true }}
                                     sx={{
                                         "& .MuiOutlinedInput-root.Mui-focused":
                                             {
@@ -221,6 +262,7 @@ const CertificateSettings = ({}) => {
                                     value={tangalSurat}
                                     label="Tanggal Surat"
                                     onChange={(e) => handleTanggalSuratChange(e)}
+                                    InputLabelProps={{ shrink: true }}
                                     sx={{
                                         "& .MuiOutlinedInput-root.Mui-focused":
                                             {
@@ -242,6 +284,7 @@ const CertificateSettings = ({}) => {
                                     onChange={(e) =>
                                         handleKodeJenisSuratChange(e)
                                     }
+                                    InputLabelProps={{ shrink: true }}
                                     sx={{
                                         "& .MuiOutlinedInput-root.Mui-focused":
                                             {
@@ -261,6 +304,7 @@ const CertificateSettings = ({}) => {
                                     value={bulanTahun}
                                     label="Bulan & Tahun"
                                     onChange={(e) => handleMonthYearChange(e)}
+                                    InputLabelProps={{ shrink: true }}
                                     sx={{
                                         "& .MuiOutlinedInput-root.Mui-focused":
                                             {

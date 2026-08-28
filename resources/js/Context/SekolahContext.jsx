@@ -4,8 +4,9 @@ import { createContext } from "react";
 export const SekolahContext = createContext();
 
 const SekolahProvider = ({ children, data }) => {
+    const [searchKey, setSearchKey] = React.useState("");
     return (
-        <SekolahContext.Provider value={data}>
+        <SekolahContext.Provider value={{ ...data, searchKey, setSearchKey }}>
             {children}
         </SekolahContext.Provider>
     );

@@ -17,21 +17,22 @@ class Supervisor
     {
         $user = $request->user();
 
-
         if ($user && $user->role === 'supervisor') {
             return $next($request);
         }
 
+        if (!$user) {
+            return redirect('/login');
+        }
 
-        return match ($user?->role) {
+        return match ($user->role) {
             'user' => redirect('/'),
             'opt-kecamatan' => redirect('/operator-kecamatan/data/camat-keuchik'),
             'opt-sekolah' => redirect('/operator-sekolah/data/kepsek-pamong'),
-            'super_admin' => redirect('/admin/data/setting'),
+            'super_admin' => redirect('/superadmin/data/setting'),
             'supervisor_kpm' => redirect('/supervisor/classroom/home'),
             "admin" => redirect('/admin/dashboard'),
+            default => redirect('/login'),
         };
-
-        return $next($request);
     }
 }

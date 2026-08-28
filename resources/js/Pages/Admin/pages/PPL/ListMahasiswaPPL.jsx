@@ -20,7 +20,7 @@ const columns = [
             },
         },
     },
-    { name: "name", label: "Nama" },
+    { name: "name", label: "Nama Mahasiswa" },
     {
         name: "id",
         label: "Action",

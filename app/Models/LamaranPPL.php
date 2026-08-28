@@ -14,7 +14,7 @@ class LamaranPPL extends Model
 
     public function ppl()
     {
-        return $this->hasOne(LowonganPPL::class, 'id', 'id_lowongan_ppl');
+        return $this->belongsTo(LowonganPPL::class, 'id_lowongan_ppl', 'id');
     }
 
     public function user()

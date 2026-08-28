@@ -9,10 +9,17 @@ const Home = ({ kelas, kelas_ppl, latestGelombang }) => {
         <HomeClassroomLayout>
             <Head title="Classroom" />
             <div className="bg-white w-full flex flex-wrap gap-3">
+                {kelas.length === 0 && kelas_ppl.length === 0 && (
+                    <div className="w-full flex flex-col items-center justify-center py-20 text-gray-500">
+                        <BiTask size={48} className="mb-3 opacity-20" />
+                        <p className="font-medium">Belum ada kelas yang ditugaskan untuk Anda.</p>
+                        <p className="text-sm">Silakan hubungi admin jika ini adalah kesalahan.</p>
+                    </div>
+                )}
                 {kelas.map((item) => (
                     <div
                         key={item.id}
-                        className={`flex flex-col bg-white  ${item.id_gelombang == latestGelombang.id ? 'opacity-100 ' : 'opacity-60 line-through'} border rounded-lg w-70 cursor-pointer hover:bg-primary/5`}
+                        className={`flex flex-col bg-white  ${item.id_gelombang == latestGelombang?.id ? 'opacity-100 ' : 'opacity-60 line-through'} border rounded-lg w-70 cursor-pointer hover:bg-primary/5`}
                         onClick={(e) =>
                             router.visit(
                                 `/supervisor-kpm/classroom/${item.id}/task`

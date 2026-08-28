@@ -1,19 +1,13 @@
-import React from "react";
-
+import React, { useState, useEffect, useRef } from "react";
 import { Head, Link, router } from "@inertiajs/react";
 import { Alert, Button, Chip, Snackbar, FormControl, InputLabel, Select, MenuItem, Box } from "@mui/material";
-import { useState } from "react";
-import { useEffect } from "react";
-import { useRef } from "react";
 import { ThreeDot } from "react-loading-indicators";
 import AdminLayout from "@/Layouts/Admin/AdminLayout";
-import {
-
-    OpenInNewRounded,
-
-} from "@mui/icons-material";
+import { OpenInNewRounded } from "@mui/icons-material";
 import Modal from "@/Components/Modal";
 import ExportCertificateModal from "@/Components/admin/ExportCertificateModal";
+import Card from "@/Components/Card";
+import PageBreadcrumb from "@/Components/PageBreadcrumb";
 
 const RekapNilaiPPKPM = ({ flash, base_url }) => {
     const [openDialog, setOpenDialog] = useState(false);
@@ -249,51 +243,50 @@ const RekapNilaiPPKPM = ({ flash, base_url }) => {
    
 
     return (
-        <AdminLayout className="main flex">
+        <AdminLayout>
             <ExportCertificateModal show={openDialog} closeable={true} onClose={onDialogClose} onConfirm={handleConfirmClick}/>
             <Head title="Nilai PPKPM" />
-            <div className="flex w-full flex-col">
-                <div className="px-3 bg-white border-b rounded-md flex justify-between items-center">
-                    <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', py: 2 }}>
-                        <FormControl sx={{ minWidth: 250 }}>
-                            <InputLabel>Gelombang</InputLabel>
-                            <Select
-                                value={selectedGelombang || ""}
-                                onChange={(e) => {
-                                    setSelectedGelombang(e.target.value);
-                                    setCurrentPage(1);
-                                }}
-                                label="Gelombang"
-                            >
-                                <MenuItem value="">
-                                    <em>-- Pilih Gelombang --</em>
-                                </MenuItem>
-                                {gelombangData.map((gelombang) => (
-                                    <MenuItem key={gelombang.id} value={gelombang.id}>
-                                        {gelombang.name}
-                                    </MenuItem>
-                                ))}
-                            </Select>
-                        </FormControl>
-                        <Button
-                            variant="contained"
-                            disableElevation
-                            sx={{ textTransform: "capitalize" }}
-                            onClick={(e) => {
-                                setOpenDialog(true);
-                            }}
-                        >
-                            Export
-                        </Button>
-                    </Box>
-                </div>
+            <div className="flex flex-col">
+                <PageBreadcrumb pageTitle="Rekap Nilai PPKPM" />
 
-                <div className="px-3 ">
-                    <p>{error}</p>
-                    <div className="flex w-full  gap-x-3 py-2">
-                        <div className="bg-white dark:bg-gray-800 w-full relative shadow-md sm:rounded-lg overflow-hidden">
-                            <div className="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0 md:space-x-4 p-4">
-                                <div className="flex items-center w-full">
+                {error && <p className="text-red-500 mb-4">{error}</p>}
+
+                <Card title="Daftar Nilai PPKPM">
+                    <div className="flex flex-col md:flex-row justify-between items-center py-4 gap-4">
+                        <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', width: { xs: '100%', md: 'auto' } }}>
+                            <FormControl sx={{ minWidth: 250 }} size="small">
+                                <InputLabel>Gelombang</InputLabel>
+                                <Select
+                                    value={selectedGelombang || ""}
+                                    onChange={(e) => {
+                                        setSelectedGelombang(e.target.value);
+                                        setCurrentPage(1);
+                                    }}
+                                    label="Gelombang"
+                                >
+                                    <MenuItem value="">
+                                        <em>-- Pilih Gelombang --</em>
+                                    </MenuItem>
+                                    {gelombangData.map((gelombang) => (
+                                        <MenuItem key={gelombang.id} value={gelombang.id}>
+                                            {gelombang.name}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                            <Button
+                                variant="contained"
+                                disableElevation
+                                sx={{ textTransform: "capitalize" }}
+                                onClick={(e) => {
+                                    setOpenDialog(true);
+                                }}
+                            >
+                                Export
+                            </Button>
+                        </Box>
+
+                        <div className="flex items-center w-full md:w-auto">
                                     <label
                                         for="simple-search"
                                         className="sr-only"
@@ -337,8 +330,8 @@ const RekapNilaiPPKPM = ({ flash, base_url }) => {
                                         <span className="sr-only">Search</span>
                                     </button>
                                 </div>
-                            </div>
-                            <div className="relative overflow-x-auto min-h-50">
+                    </div>
+                    <div className="relative overflow-x-auto min-h-50">
                                 {loading && (
                                     <div className="absolute z-10 w-full h-full flex items-center justify-center bg-white/70">
                                         <ThreeDot
@@ -490,87 +483,52 @@ const RekapNilaiPPKPM = ({ flash, base_url }) => {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {dataRuang?.data?.map((item, index) => {
-                                            const itemsPerPage = 50;
-                                            const rowNumber = (currentPage - 1) * itemsPerPage + index + 1;
-                                            
-                                            return (
-                                            <tr
-                                                key={index}
-                                                className="border-b dark:border-gray-700 hover:bg-gray-50"
-                                            >
-                                                <th
-                                                    scope="row"
-                                                    className="px-4 py-3 font-medium text-gray-900 whitespace-nowrap dark:text-white"
+                                        {dataRuang?.data && dataRuang.data.length > 0 ? (
+                                            dataRuang.data.map((item, index) => {
+                                                const itemsPerPage = 50;
+                                                const rowNumber = (currentPage - 1) * itemsPerPage + index + 1;
+                                                
+                                                return (
+                                                <tr
+                                                    key={index}
+                                                    className="border-b dark:border-gray-700 hover:bg-gray-50"
                                                 >
-                                                    {rowNumber}
-                                                </th>
-                                                <td className="px-4 py-3">
-                                                    {item?.nama_mahasiswa}
+                                                    <th
+                                                        scope="row"
+                                                        className="px-4 py-3 font-medium text-gray-900 whitespace-nowrap dark:text-white"
+                                                    >
+                                                        {rowNumber}
+                                                    </th>
+                                                    <td className="px-4 py-3">{item?.nama_mahasiswa}</td>
+                                                    <td className="px-4 py-3">{item?.nim}</td>
+                                                    <td className="px-4 py-3">{item?.nama_prodi}</td>
+                                                    <td className="px-4 py-3">{item?.cluster_kegiatan}</td>
+                                                    <td className="px-4 py-3">{item?.nama_tempat_kpm}</td>
+                                                    <td className="px-4 py-3">{item?.nama_tempat_ppl}</td>
+                                                    <td className="px-4 py-3">{item?.nilai_supervisor_kpm}</td>
+                                                    <td className="px-4 py-3">{item?.nilai_keuchik}</td>
+                                                    <td className="px-4 py-3">{item?.PK_KPM}</td>
+                                                    <td className="px-4 py-3">{item?.LK_KPM}</td>
+                                                    <td className="px-4 py-3">{item?.SM_KPM}</td>
+                                                    <td className="px-4 py-3">{item?.nilai_supervisor_ppl}</td>
+                                                    <td className="px-4 py-3">{item?.nilai_pamong}</td>
+                                                    <td className="px-4 py-3">{item?.PK_PPL}</td>
+                                                    <td className="px-4 py-3">{item?.LK_PPL}</td>
+                                                    <td className="px-4 py-3">{item?.SM_PPL}</td>
+                                                    <td className="px-4 py-3">{item?.nilai_ppkpm}</td>
+                                                    <td className="px-4 py-3 font-bold text-center">{item?.index_nilai_ppkpm}</td>
+                                                    <td className="px-4 py-3">{item?.no_surat_full}</td>
+                                                    <td className="px-4 py-3">{item?.nama_gelombang}</td>
+                                                </tr>
+                                                );
+                                            })
+                                        ) : (
+                                            <tr>
+                                                <td colSpan="21" className="px-4 py-8 text-center text-gray-500 bg-gray-50/50">
+                                                    {loading ? "Memuat data..." : "Tidak ada data nilai PPKPM yang tersedia."}
                                                 </td>
-                                                <td className="px-4 py-3">
-                                                    {item?.nim}
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    {item?.nama_prodi}
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    {item?.cluster_kegiatan}
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    {item?.nama_tempat_kpm}
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    {item?.nama_tempat_ppl}
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    {item?.nilai_supervisor_kpm}
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    {item?.nilai_keuchik}
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    {item?.PK_KPM}
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    {item?.LK_KPM}
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    {item?.SM_KPM}
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    {item?.nilai_supervisor_ppl}
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    {item?.nilai_pamong}
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    {item?.PK_PPL}
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    {item?.LK_PPL}
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    {item?.SM_PPL}
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    {item?.nilai_ppkpm}
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    {item?.index_nilai_ppkpm}
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    {item?.no_surat_full}
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    {item?.nama_gelombang}
-                                                </td>
-                                                
-
-                                                
                                             </tr>
-                                            );
-                                        })}
+                                        )}
                                     </tbody>
                                     <div className="h-16"></div>
                                 </table>
@@ -582,15 +540,11 @@ const RekapNilaiPPKPM = ({ flash, base_url }) => {
                                 <span className="flex gap-x-2 text-sm font-normal text-gray-500 dark:text-gray-400">
                                     Showing
                                     <span className="font-semibold text-gray-900 dark:text-white">
-                                        {`${
-                                            dataRuang.to -
-                                            dataRuang?.data?.length +
-                                            1
-                                        }-${dataRuang.to}`}
+                                        {dataRuang?.total > 0 ? `${dataRuang.from || 1}-${dataRuang.to || 0}` : "0-0"}
                                     </span>
                                     of
                                     <span className="font-semibold text-gray-900 dark:text-white">
-                                        {dataRuang.total}
+                                        {dataRuang?.total || 0}
                                     </span>
                                 </span>
 
@@ -680,9 +634,7 @@ const RekapNilaiPPKPM = ({ flash, base_url }) => {
                                     </li>
                                 </ul>
                             </nav>
-                        </div>
-                    </div>
-                </div>
+                </Card>
             </div>
             <Snackbar
                 open={notify}

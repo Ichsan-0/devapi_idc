@@ -21,6 +21,8 @@ class LowonganPPL extends Controller
 
         $tempat_ppl = ModelsLowonganPPL::where('id', $id)->with(['sekolah', 'prodi'])->withCount('accepted_pelamar')->first();
 
+        abort_if(!$tempat_ppl, 404);
+
 
         $pelamar = LamaranPPL::join('users as us', 'lamaran_ppl_tbl.username_mahasiswa', '=', 'us.username')
             ->join('mahasiswa_tbl as dt', 'us.username', '=', 'dt.nim')
@@ -64,8 +66,11 @@ class LowonganPPL extends Controller
 
 
 
-        // $tempat_ppl = ModelsLowonganPPL::where('id', $id)->with(['sekolah', 'prodi'])->first();
-        return Inertia::render('Mahasiswa/DetailLowonganPPL', ['tempat_ppl' => $tempat_ppl, 'pelamar' => $pelamar]);
+        $is_applied = LamaranPPL::where('username_mahasiswa', Auth::user()->username)
+            ->where('id_lowongan_ppl', $id)
+            ->exists();
+
+        return Inertia::render('Mahasiswa/DetailLowonganPPL', ['tempat_ppl' => $tempat_ppl, 'pelamar' => $pelamar, 'is_applied' => $is_applied]);
     }
 
     public function all()
@@ -95,13 +100,13 @@ class LowonganPPL extends Controller
 
         if (count($totallamaran) < $lowongan->quota) {
             if ($eksisting_lamaran) {
-                return redirect('/riwayat')->with('message', ['error' => 'Kamu Sudah Melamar Ke Lowongan ini']);
+                return redirect('/my-proposal')->with('message', ['error' => 'Kamu Sudah Melamar Ke Lowongan ini']);
             } else {
                 LamaranPPL::create($data);
-                return redirect('/riwayat')->with('message', ['success' => 'Lamaran Berhasil Dikirim']);
+                return redirect('/my-proposal')->with('message', ['success' => 'Lamaran Berhasil Dikirim']);
             }
         } else if ($lamaran_accepted) {
-            return redirect('/riwayat')->with('message', ['error' => 'Kamu sudah diterima di lowongan lain']);
+            return redirect('/my-proposal')->with('message', ['error' => 'Kamu sudah diterima di lowongan lain']);
         } else {
             return redirect()->back()->with('message', ['error' => 'Sudah Penuh']);
         }

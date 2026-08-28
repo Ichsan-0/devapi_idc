@@ -1,4 +1,6 @@
 <?php
+ 
+use App\Http\Controllers\Admin\AdminController;
 
 use App\Http\Controllers\Admin\AdminKecamatanController;
 use App\Http\Controllers\Admin\AdminSekolahController;
@@ -185,6 +187,8 @@ Route::get('/lowonganppl', [LowonganPPLApiController::class, 'index']);
 Route::get('/lowongankpm', [LowonganKPMApiController::class, 'index']);
 Route::post('/admin/admin-sekolah/generate', [AdminSekolahController::class, 'generate']);
 Route::get('/admin/admin-sekolah/query', [AdminSekolahController::class, 'query']);
+Route::get('/admin/admin-sekolah/detail', [AdminSekolahController::class, 'getDetail']);
+Route::post('/admin/admin-sekolah/update', [AdminSekolahController::class, 'updateDetail']);
 Route::post('/admin/oprator-sekolah/delete/{email}', [AdminSekolahController::class, 'delete']);
 Route::post('/admin/oprator-sekolah/bulk-delete', [AdminSekolahController::class, 'bulk_delete']);
 Route::post('/admin/oprator-sekolah/export', [AdminSekolahController::class, 'export']);
@@ -192,8 +196,11 @@ Route::post('/admin/oprator-sekolah/export', [AdminSekolahController::class, 'ex
 Route::post('/operator-sekolah/data/kepsek_pamong/save', [AdminSekolahController::class, 'kepsek_pamong_save']);
 Route::get('/operator-sekolah/data/kepsek-pamong/query', [OpratorSekolahController::class, 'query']);
 Route::post('/operator-sekolah/data/kepsek-pamong/delete/{id}', [OpratorSekolahController::class, 'delete']);
+
 Route::post('/admin/admin-kecamatan/generate', [AdminKecamatanController::class, 'generate']);
 Route::get('/admin/data/admin-kecamatan/query', [AdminKecamatanController::class, 'query']);
+Route::get('/admin/admin-kecamatan/detail', [AdminKecamatanController::class, 'getDetail']);
+Route::post('/admin/admin-kecamatan/update', [AdminKecamatanController::class, 'updateDetail']);
 Route::post('/admin/oprator-kecamatan/bulk-delete', [AdminKecamatanController::class, 'bulk_delete']);
 Route::post('/admin/oprator-kecamatan/export', [AdminKecamatanController::class, 'export']);
 Route::post('/admin/oprator-kecamatan/delete/{email}', [AdminKecamatanController::class, 'delete']);
@@ -210,6 +217,9 @@ Route::post('/admin/data/camat-keuchik/delete/{id}', [CamatKeuchikController::cl
 Route::get('/operator-sekolah/data/mahasiswa', [KepsekkPamongController::class, 'mahasiswa']);
 Route::post('/admin/data/kepsek-pamong/update-status/{id}', [KepsekkPamongController::class, 'update_status']);
 Route::post('/admin/data/camat-keuchik/update-status/{id}', [CamatKeuchikController::class, 'update_status']);
+
+Route::get('/admin/detail-admin', [AdminController::class, 'getDetail']);
+Route::post('/admin/update-admin', [AdminController::class, 'updateDetail']);
 
 Route::get('/admin/daftarsupervisor', [SupervisorController::class, 'index']);
 Route::post('/admin/daftarsupervisor', [SupervisorController::class, 'save']);

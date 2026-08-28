@@ -47,7 +47,7 @@ const ListMahasiswaPPKPM = ({ mahasiswa }) => {
         },
         {
             name: "name",
-            label: "Nama",
+            label: "Nama Mahasiswa",
             options: {
                 customBodyRender: (value) => <p>{value}</p>,
             },

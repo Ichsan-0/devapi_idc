@@ -11,7 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        //
+        if (!Schema::hasColumn('mahasiswa_tbl', 'id_gelombang')) {
+            Schema::table('mahasiswa_tbl', function (Blueprint $table) {
+                $table->unsignedBigInteger('id_gelombang')->nullable()->after('id_prodi');
+                $table->foreign('id_gelombang')->references('id')->on('gelombang')->onDelete('set null');
+            });
+        }
     }
 
     /**

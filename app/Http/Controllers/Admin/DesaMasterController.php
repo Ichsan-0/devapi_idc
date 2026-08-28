@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Http;
 use App\Models\DesaMaster;
+use App\Models\Data;
+use App\Models\TempatKPM;
 use Error;
 use Exception;
 use Illuminate\Http\Request;
@@ -57,7 +60,9 @@ class DesaMasterController extends Controller
             'regency' => $request->regency,
             'sub_district' => $request->sub_district,
             'village' => $request->village,
-            'description' => $request->description
+            'description' => $request->description,
+            'latitude' => $request->latitude,
+            'longitude' => $request->longitude
         ];
         try {
             $desa = DesaMaster::create($data);
@@ -95,11 +100,13 @@ class DesaMasterController extends Controller
         try {
 
             $data = DesaMaster::find($id);
+            $settings = Data::first();
 
             if (!$data) throw new Error('Data tidak ditemukan', 404);
 
             return response()->json([
                 'data' => $data,
+                'max_radius' => $settings->max_radius_km ?? 10,
                 'message' => 'Berhasil mengambil data'
             ]);
         } catch (Exception $e) {
@@ -120,7 +127,9 @@ class DesaMasterController extends Controller
                 'regency' => 'required',
                 'sub_district' => 'required',
                 'village' => 'required',
-                'description' => 'required'
+                'description' => 'required',
+                'latitude' => 'nullable|numeric',
+                'longitude' => 'nullable|numeric'
             ]);
             if ($validator->fails()) {
                 return response()->json([
@@ -130,7 +139,15 @@ class DesaMasterController extends Controller
             }
             if (!$data) return throw new Error('Data tidak ditemukan', 404);
 
-            $data->update($request->only(['name', 'regency', 'sub_district', 'village', 'description']));
+            $data->update($request->only(['name', 'regency', 'sub_district', 'village', 'description', 'latitude', 'longitude']));
+
+            // Sync coordinates to TempatKPM if coordinates are provided
+            if ($request->has('latitude') || $request->has('longitude')) {
+                TempatKPM::where('id_desa', $id)->update([
+                    'latitude' => $request->latitude,
+                    'longitude' => $request->longitude
+                ]);
+            }
 
             return response()->json([
                 'message' => 'Data berhasil diperbarui',
@@ -146,6 +163,64 @@ class DesaMasterController extends Controller
 
     public function detail($id)
     {
-        return Inertia::render('Admin/pages/Data/MasterDesa/ViewDesa', ['id' => $id]);
+        $settings = Data::first();
+        return Inertia::render('Admin/pages/Data/MasterDesa/ViewDesa', [
+            'id' => $id,
+            'max_radius' => $settings->max_radius_km ?? 10
+        ]);
+    }
+
+    public function unshortenMapsUrl(Request $request)
+    {
+        $request->validate([
+            'url' => 'required|url'
+        ]);
+
+        $url = $request->url;
+        
+        try {
+            // Ikuti redirect secara manual untuk efisiensi
+            $response = Http::timeout(10)->withoutRedirecting()->get($url);
+            
+            $maxRedirects = 5;
+            $currentRedirect = 0;
+            
+            while (($response->status() >= 300 && $response->status() < 400) && $currentRedirect < $maxRedirects) {
+                $url = $response->header('Location');
+                if (!$url) break;
+                
+                // Cek jika URL sudah mengandung koordinat
+                if (preg_match('/@(-?\d+\.\d+),(-?\d+\.\d+)/', $url, $matches)) {
+                    return response()->json([
+                        'status' => 'success',
+                        'lat' => $matches[1],
+                        'lon' => $matches[2]
+                    ]);
+                }
+                
+                $response = Http::timeout(10)->withoutRedirecting()->get($url);
+                $currentRedirect++;
+            }
+
+            // Jika setelah redirect selesai atau tidak ada redirect tapi URL mengandung koordinat
+            if (preg_match('/@(-?\d+\.\d+),(-?\d+\.\d+)/', $url, $matches)) {
+                return response()->json([
+                    'status' => 'success',
+                    'lat' => $matches[1],
+                    'lon' => $matches[2]
+                ]);
+            }
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Gagal mengekstrak koordinat dari link tersebut.'
+            ], 422);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Terjadi kesalahan: ' . $e->getMessage()
+            ], 500);
+        }
     }
 }

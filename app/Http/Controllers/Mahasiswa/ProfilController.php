@@ -12,6 +12,7 @@ use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules\File as RulesFile;
 use Inertia\Inertia;
@@ -61,6 +62,8 @@ class ProfilController extends Controller
         'semester' => 'required',
         'jk' => 'required',
         'alamat_asal' => 'required',
+        'latitude' => 'nullable|numeric',
+        'longitude' => 'nullable|numeric',
     ];
 
     if (!$data_mahasiswa->link_transkrip_nilai) {
@@ -111,69 +114,84 @@ class ProfilController extends Controller
         'link_surat_kesiapan.max' => 'File surat kesiapan maksimal 500kb',
     ];
 
+    // Log incoming data for debugging
+    Log::info('Profil Update Request:', [
+        'nim' => Auth::user()->username,
+        'latitude' => $request->latitude,
+        'longitude' => $request->longitude,
+        'village_code' => $request->village_code,
+    ]);
+
     // Validasi
     $validated = $request->validate($rules, $messages);
     
+    // Ensure numeric conversion for coordinates
+    if (isset($validated['latitude'])) $validated['latitude'] = (float) $validated['latitude'];
+    if (isset($validated['longitude'])) $validated['longitude'] = (float) $validated['longitude'];
+
     DB::beginTransaction();
     try {
-        if ($data_mahasiswa->status === 'revisi' || $data_mahasiswa->status === null) {
+        if ($data_mahasiswa->status === 'revisi' || $data_mahasiswa->status === null || $data_mahasiswa->status === 'submitted' || $data_mahasiswa->status === 'accepted') {
 
-            if ($request->hasFile('link_transkrip_nilai')) {
-                $file = $request->file('link_transkrip_nilai');
-                
-                // Delete old file if exists
-                if ($data_mahasiswa->link_transkrip_nilai && Storage::disk('public')->exists($data_mahasiswa->link_transkrip_nilai)) {
-                    Storage::disk('public')->delete($data_mahasiswa->link_transkrip_nilai);
+            // Handle file uploads only for non-accepted/submitted (or handle them normally if they exist in request)
+            // But we should probably only allow files if status is null or revisi to be safe
+            if ($data_mahasiswa->status === 'revisi' || $data_mahasiswa->status === null) {
+                if ($request->hasFile('link_transkrip_nilai')) {
+                    $file = $request->file('link_transkrip_nilai');
+                    if ($data_mahasiswa->link_transkrip_nilai && Storage::disk('public')->exists($data_mahasiswa->link_transkrip_nilai)) {
+                        Storage::disk('public')->delete($data_mahasiswa->link_transkrip_nilai);
+                    }
+                    $custom_file_name = 'transkrip_' . Auth::user()->username . '.' . $file->getClientOriginalExtension();
+                    $file_path = $file->storeAs('transkrip_nilai', $custom_file_name, 'public');
+                    $validated['link_transkrip_nilai'] = $file_path;
                 }
 
-                $custom_file_name = 'transkrip_' . Auth::user()->username . '.' . $file->getClientOriginalExtension();
-                $file_path = $file->storeAs('transkrip_nilai', $custom_file_name, 'public');
-
-                $validated['link_transkrip_nilai'] = $file_path;
-            }
-
-            if ($request->hasFile('link_surat_pernyataan')) {
-                $file = $request->file('link_surat_pernyataan');
-                
-                // Delete old file if exists
-                if ($data_mahasiswa->link_surat_pernyataan && Storage::disk('public')->exists($data_mahasiswa->link_surat_pernyataan)) {
-                    Storage::disk('public')->delete($data_mahasiswa->link_surat_pernyataan);
+                if ($request->hasFile('link_surat_pernyataan')) {
+                    $file = $request->file('link_surat_pernyataan');
+                    if ($data_mahasiswa->link_surat_pernyataan && Storage::disk('public')->exists($data_mahasiswa->link_surat_pernyataan)) {
+                        Storage::disk('public')->delete($data_mahasiswa->link_surat_pernyataan);
+                    }
+                    $custom_file_name = 'surat_pernyataan_' . Auth::user()->username . '.' . $file->getClientOriginalExtension();
+                    $file_path = $file->storeAs('documents/surat_pernyataan', $custom_file_name, 'public');
+                    $validated['link_surat_pernyataan'] = $file_path;
                 }
-                
-                $custom_file_name = 'surat_pernyataan_' . Auth::user()->username . '.' . $file->getClientOriginalExtension();
-                $file_path = $file->storeAs('documents/surat_pernyataan', $custom_file_name, 'public');
-                $validated['link_surat_pernyataan'] = $file_path;
-            }
 
-            if ($request->hasFile('link_surat_kesiapan')) {
-                $file = $request->file('link_surat_kesiapan');
-                
-                // Delete old file if exists
-                if ($data_mahasiswa->link_surat_kesiapan && Storage::disk('public')->exists($data_mahasiswa->link_surat_kesiapan)) {
-                    Storage::disk('public')->delete($data_mahasiswa->link_surat_kesiapan);
+                if ($request->hasFile('link_surat_kesiapan')) {
+                    $file = $request->file('link_surat_kesiapan');
+                    if ($data_mahasiswa->link_surat_kesiapan && Storage::disk('public')->exists($data_mahasiswa->link_surat_kesiapan)) {
+                        Storage::disk('public')->delete($data_mahasiswa->link_surat_kesiapan);
+                    }
+                    $custom_file_name = 'surat_kesiapan_' . Auth::user()->username . '.' . $file->getClientOriginalExtension();
+                    $file_path = $file->storeAs('documents/surat_kesiapan', $custom_file_name, 'public');
+                    $validated['link_surat_kesiapan'] = $file_path;
                 }
-                
-                $custom_file_name = 'surat_kesiapan_' . Auth::user()->username . '.' . $file->getClientOriginalExtension();
-                $file_path = $file->storeAs('documents/surat_kesiapan', $custom_file_name, 'public');
-                $validated['link_surat_kesiapan'] = $file_path;
-            }
 
-            $validated['status'] = 'submitted';
-            $validated['id_gelombang'] = $latestGelombang->id;
+                $validated['status'] = 'submitted';
+                $validated['id_gelombang'] = $latestGelombang->id;
+            } else {
+                // If status is accepted or submitted, we ONLY allow updating specific fields
+                // This prevents students from changing their IPK or Files after approval
+                $allowedFields = [
+                    'province_code_now', 'regency_code_now', 'subdistrict_code_now', 'village_code_now',
+                    'alamat_asal', 'latitude', 'longitude', 'no_hp_wa'
+                ];
+                
+                // Keep only allowed fields in validated array for update
+                $currentData = $data_mahasiswa->toArray();
+                foreach($validated as $key => $value) {
+                    if (!in_array($key, $allowedFields)) {
+                        // Revert to original data for restricted fields
+                        $validated[$key] = $currentData[$key] ?? $value;
+                    }
+                }
+            }
             
-            $result = $data_mahasiswa->update($validated);
+            $data_mahasiswa->update($validated);
 
             DB::commit();
+            Log::info('Profil Updated Successfully:', ['nim' => Auth::user()->username, 'status' => $data_mahasiswa->status, 'lat' => $validated['latitude'] ?? null]);
             return redirect()->back()->with('message', ['success' => 'Profil Berhasil diperbaharui!']);
             
-        } elseif ($data_mahasiswa->status === 'accepted') {
-            DB::rollBack();
-            return redirect()->back()->with('message', ['error' => 'Pendaftaranmu sudah disetujui, tidak dapat mengubah data.']);
-
-        } elseif ($data_mahasiswa->status === 'submitted') {
-            DB::rollBack();
-            return redirect()->back()->with('message', ['error' => 'Data kamu sedang di-review, tidak dapat mengubah data.']);
-
         } elseif ($data_mahasiswa->status === 'rejected') {
             DB::rollBack();
             return redirect()->back()->with('message', ['error' => 'Biodatamu ditolak, silakan daftar di gelombang selanjutnya.']);

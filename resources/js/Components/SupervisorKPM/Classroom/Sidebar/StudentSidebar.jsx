@@ -13,6 +13,11 @@ const StudentSidebar = ({ students, selectedStudent, onStudentSelect, data }) =>
                             Petunjuk Tugas
                         </Link>
                     </div>
+                    {students.length === 0 && (
+                        <div className="text-center py-10 text-gray-500 text-sm">
+                            Belum ada mahasiswa terdaftar di kelas ini.
+                        </div>
+                    )}
                     {students.map((student) => (
                         <div
                             key={student.id}

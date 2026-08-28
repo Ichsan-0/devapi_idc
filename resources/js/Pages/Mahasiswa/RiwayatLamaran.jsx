@@ -171,12 +171,12 @@ const RiwayatLamaran = ({ flash, lamaran_kpm, lamaran_ppl }) => {
                                 <CustomTabPanel value={value} index={0}>
                                     <div className="mt-6 flex flex-col gap-y-3">
                                         {lamaran_kpm.map((kpm) => {
-                                            let locationDetails = "null";
+                                            let locationDetails = "Lokasi belum ditentukan";
 
                                             if (
-                                                kpm.kpm.regency !== null &&
-                                                kpm.kpm.sub_district !== null &&
-                                                kpm.kpm.village !== null
+                                                kpm.kpm?.regency &&
+                                                kpm.kpm?.sub_district &&
+                                                kpm.kpm?.village
                                             ) {
                                                 const kab =
                                                     kabupaten("11").find(
@@ -276,7 +276,7 @@ const RiwayatLamaran = ({ flash, lamaran_kpm, lamaran_ppl }) => {
                                                                                 e.preventDefault();
 
                                                                                 router.visit(
-                                                                                    `/lowongankpm/detail/${kpm.id_tempat_kpm}`
+                                                                                    `/kpm-vacancies/detail/${kpm.id_tempat_kpm}`
                                                                                 );
                                                                             }}
                                                                             sx={{
@@ -312,12 +312,12 @@ const RiwayatLamaran = ({ flash, lamaran_kpm, lamaran_ppl }) => {
                                 <CustomTabPanel value={value} index={1}>
                                     <div className="mt-6 flex flex-col gap-y-3">
                                         {lamaran_ppl.map((ppl) => {
-                                            let locationDetails = "null";
+                                            let locationDetails = "Lokasi belum ditentukan";
 
                                             if (
-                                                ppl.ppl.regency !== null &&
-                                                ppl.ppl.sub_district !== null &&
-                                                ppl.ppl.village !== null
+                                                ppl.ppl?.sekolah?.regency &&
+                                                ppl.ppl?.sekolah?.sub_district &&
+                                                ppl.ppl?.sekolah?.village
                                             ) {
                                                 const kab =
                                                     kabupaten("11").find(
@@ -433,7 +433,7 @@ const RiwayatLamaran = ({ flash, lamaran_kpm, lamaran_ppl }) => {
                                                                                 e.preventDefault();
 
                                                                                 router.visit(
-                                                                                    `/lowonganppl/detail/${ppl.id_lowongan_ppl}`
+                                                                                    `/ppl-vacancies/detail/${ppl.id_lowongan_ppl}`
                                                                                 );
                                                                             }}
                                                                             sx={{

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+    import React, { useState } from "react";
 import Button from "@mui/material/Button";
 import { MdOutlineDashboard } from "react-icons/md";
 import { FaAngleRight } from "react-icons/fa6";
@@ -18,7 +18,7 @@ const Sidebar = ({ tabId }) => {
         <>
             <div className="sidebar z-[100] fixed w-72 shadow-md overflow-y-hidden">
                 <div className="logoWrapper py-3 pl-14 flex items-center gap-2">
-                    <Link href="/admin/dashboard">
+                    <Link href="/supervisor/dashboard">
                         <span className="font-semibold text-white text-4xl">
                             IDC
                         </span>
@@ -27,7 +27,7 @@ const Sidebar = ({ tabId }) => {
                 <div className="sidebarTabs px-3 mt-4">
                     <ul className="flex gap-4 flex-col">
                         <li>
-                            <Link href="/admin/dashboard">
+                            <Link href="/supervisor/dashboard">
                                 <Button
                                     className={`w-full ${
                                         activeTab === 0 ? "active" : ""

@@ -6,7 +6,10 @@ import {
     ThemeProvider,
     createTheme,
     LinearProgress,
+    Button,
+    Tooltip,
 } from "@mui/material";
+import { MapPin, AlertTriangle, CheckCircle, Info } from "lucide-react";
 import { Head } from "@inertiajs/react";
 import axios from "axios";
 import Header from "@/Components/frontpage/Header";
@@ -17,13 +20,15 @@ import FilterWilayah from "@/Components/Mahasiswa/LowonganKPM/FilterWilayah";
 import ButtomFooter from "@/Components/frontpage/ButtomFooter";
 import Navigation from "@/Components/Mahasiswa/Navigation";
 
+import SetLocationModal from "@/Components/Mahasiswa/SetLocationModal";
+
 const theme = createTheme({
     palette: {
         primary: {
             main: "#008a01",
             light: "#66b967",
             dark: "#006e01",
-            contrastText: "fff",
+            contrastText: "#fff",
         },
     },
 });
@@ -42,6 +47,9 @@ export default function KPM({ flash }) {
         sub_district: "",
         village: "",
     });
+    const [maxRadius, setMaxRadius] = useState(10);
+    const [hasLocation, setHasLocation] = useState(false);
+    const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
 
     const [regency, setRegency] = useState(null);
     const [subDistrict, setSubDistrict] = useState(null);
@@ -68,6 +76,13 @@ export default function KPM({ flash }) {
             setDataLowongan(data.data);
             setRawData(data);
             setTotalPages(data?.last_page ?? 0);
+            setMaxRadius(data?.max_radius ?? 10);
+            setHasLocation(data?.has_location ?? false);
+            
+            // Auto open modal if location not set
+            if (!data?.has_location && page === 1 && !filterParams.regency) {
+                setIsLocationModalOpen(true);
+            }
         } catch (err) {
             setError(err.response?.data?.message || "An error occurred");
         } finally {
@@ -103,13 +118,16 @@ export default function KPM({ flash }) {
         <ThemeProvider theme={theme}>
             <Head title="Lowongan KPM" />
             <Header />
-            {/* {flash.message && (
-                <Snackbar open={notify} autoHideDuration={3000} onClose={() => setNotify(false)} anchorOrigin={{ vertical: "top", horizontal: "right" }}>
-                    <Alert onClose={() => setNotify(false)} severity={notifyStatus} variant="filled" sx={{ width: "100%" }}>
-                        {flash.message[notifyStatus]}
-                    </Alert>
-                </Snackbar>
-            )} */}
+            
+            <SetLocationModal 
+                open={isLocationModalOpen} 
+                onClose={() => setIsLocationModalOpen(false)} 
+                onSuccess={() => {
+                    setNotifyStatus("success");
+                    setNotify(true);
+                    fetchData();
+                }}
+            />
 
             <main className="flex flex-col items-center w-full px-6 lg:px-10 z-[0]">
                 <section className="bg-white w-full shadow-xl ring-gray-200 rounded-xl px-4 pt-3 max-w-5xl mt-4">
@@ -139,15 +157,65 @@ export default function KPM({ flash }) {
                             }}
                             onVillageChange={setVillage}
                             onFilterClick={handleFilter}
-                            // onFilterClick={() => console.log("test")}
+                            extraActions={
+                                !loading && (
+                                    <Tooltip title={hasLocation ? "Ubah lokasi tempat tinggal Anda" : "Set lokasi untuk mendapatkan rekomendasi"}>
+                                        <Button
+                                            onClick={() => setIsLocationModalOpen(true)}
+                                            variant="outlined"
+                                            color={hasLocation ? "primary" : "warning"}
+                                            startIcon={hasLocation ? <MapPin size={18} /> : <AlertTriangle size={18} />}
+                                            sx={{ 
+                                                borderRadius: "10px", 
+                                                py: 1, 
+                                                px: 2, 
+                                                textTransform: "none", 
+                                                fontWeight: 600,
+                                                borderColor: hasLocation ? "rgba(0, 138, 1, 0.5)" : "warning.main",
+                                                '&:hover': {
+                                                    borderColor: hasLocation ? "primary.main" : "warning.dark",
+                                                    bgcolor: hasLocation ? "rgba(0, 138, 1, 0.04)" : "rgba(237, 108, 2, 0.04)"
+                                                }
+                                            }}
+                                        >
+                                            {hasLocation ? "Ubah Lokasi" : "Set Lokasi"}
+                                        </Button>
+                                    </Tooltip>
+                                )
+                            }
                         />
 
                         <hr className="border-gray-200" />
-
+                        
+                        <h1 className="text-neutral-600 font-medium text-lg">Rekomendasi Berdasarkan lokasi terdekat</h1>
+                    
+                        {!loading && (
+                            <div className="mt-2 mb-4">
+                                {hasLocation ? (
+                                    dataLowongan.some(item => (item.distance ?? 999) <= maxRadius) ? (
+                                        <p className="text-[11px] text-green-700 font-bold flex items-center gap-1.5 px-3 py-2 bg-green-50 border border-green-100 rounded-lg w-fit">
+                                            <CheckCircle size={14} className="text-green-500" />
+                                            Ditemukan {dataLowongan.filter(item => (item.distance ?? 999) <= maxRadius).length} lokasi KPM yang sangat dekat dengan tempat tinggal Anda!
+                                        </p>
+                                    ) : (
+                                        <p className="text-[11px] text-gray-500 italic flex items-center gap-1.5 px-3 py-2 bg-gray-50 border border-gray-100 rounded-lg w-fit">
+                                            <Info size={14} className="text-gray-400" />
+                                            Tidak ada lokasi KPM dalam radius {maxRadius} KM. Menampilkan semua lokasi berdasarkan jarak terdekat.
+                                        </p>
+                                    )
+                                ) : (
+                                    <p className="text-[11px] text-amber-700 italic flex items-center gap-1.5 px-3 py-2 bg-amber-50 border border-amber-100 rounded-lg w-fit">
+                                        <AlertTriangle size={14} className="text-amber-500" />
+                                        Lokasi Anda belum diatur. Set lokasi untuk mendapatkan rekomendasi jarak yang akurat.
+                                    </p>
+                                )}
+                            </div>
+                        )}
+                        
                         <LowonganList
                             data={dataLowongan}
                             loading={loading}
-
+                            maxRadius={maxRadius}
                         />
 
                         <PaginationControls

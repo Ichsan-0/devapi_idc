@@ -24,6 +24,7 @@ class SettingController extends Controller
             'buka_lamaran_ppl' => $request->buka_lamaran_ppl,
             'buka_lamaran_kpm' => $request->buka_lamaran_kpm,
             'link_grup' => $request->link_grup,
+            'max_radius_km' => $request->max_radius_km,
         ];
 
         // dd($data);

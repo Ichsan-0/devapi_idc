@@ -35,7 +35,7 @@ export const DetailLowonganPPL = ({ lowngan, pelamar }) => {
         },
         {
             name: "user",
-            label: "Nama",
+            label: "Nama Mahasiswa",
             options: {
                 customBodyRender: (value) => <p>{value.name}</p>,
             },

@@ -1,5 +1,4 @@
-import NavLink from "@/Components/Mahasiswa/Classroom/Header/NavLink";
-import Sidebar from "@/Components/Mahasiswa/Classroom/Sidebar/Sidebar";
+import Sidebar from "@/Components/SupervisorKPM/Classroom/Sidebar/Sidebar";
 import Header from "@/Components/SupervisorKPM/HomeClassroom/Header/Header";
 import { usePage } from "@inertiajs/react";
 import React, { useState } from "react";
@@ -14,10 +13,10 @@ const HomeClassroomLayout = ({ children }) => {
             {/* <!-- ===== Page Wrapper Start ===== --> */}
             <div className="flex h-screen overflow-hidden">
                 {/* <!-- ===== Sidebar Start ===== --> */}
-                {/* <Sidebar
+                <Sidebar
                     sidebarOpen={sidebarOpen}
                     setSidebarOpen={setSidebarOpen}
-                /> */}
+                />
                 {/* <!-- ===== Sidebar End ===== --> */}
 
                 {/* <!-- ===== Content Area Start ===== --> */}
@@ -30,15 +29,14 @@ const HomeClassroomLayout = ({ children }) => {
 
                     {/* <!-- ===== Header End ===== --> */}
 
-                    {/* <!-- ===== Main Content Start ===== --> */}
-                    <main>
+                    <main className="flex-grow">
                         <div className="mx-auto max-w-screen-lg p-4 md:p-6 2xl:p-10 justify-center flex">
                             {children}
                         </div>
-                        {/* <footer className="flex bg-white p-5 justify-center items-center text-sm dark:bg-black dark:text-bodydark">
-                            Copyright © 2024 PT. EduTestMarket
-                        </footer> */}
                     </main>
+                    <footer className="flex bg-white dark:bg-gray-800 p-5 justify-center items-center text-sm text-gray-500 dark:text-gray-400 border-t border-gray-200 dark:border-gray-700">
+                        Copyright © 2024 PT. EduTestMarket
+                    </footer>
                     {/* <!-- ===== Main Content End ===== --> */}
                 </div>
                 {/* <!-- ===== Content Area End ===== --> */}

@@ -141,7 +141,13 @@ class TempatPPLController extends Controller
 
                 ->groupBy(
                     'sekolah_tbl.id',
-
+                    'sm.name',
+                    'sm.id',
+                    'sm.regency',
+                    'sm.sub_district',
+                    'sm.village',
+                    'sm.username_supervisor',
+                    'usr.name'
                 );
 
 
@@ -205,7 +211,12 @@ class TempatPPLController extends Controller
                 })
                 ->groupBy(
                     'sekolah_tbl.id',
-
+                    'sm.name',
+                    'sm.regency',
+                    'sm.sub_district',
+                    'sm.village',
+                    'sm.username_supervisor',
+                    'usr.name'
                 )
                 ->orderBy($sortBy, $sortOrder);
 

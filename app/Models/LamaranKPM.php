@@ -16,7 +16,7 @@ class LamaranKPM extends Model
 
     public function kpm()
     {
-        return $this->hasOne(TempatKPM::class, 'id', 'id_tempat_kpm');
+        return $this->belongsTo(TempatKPM::class, 'id_tempat_kpm', 'id');
     }
     public function pelamar()
     {

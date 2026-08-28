@@ -32,19 +32,46 @@ class TempatKPM extends Controller
 
     public function getAllStudents(Request $request)
     {
-        $query = ModelsUser::query();
-        $data = [];
+        $idTempatKpm = $request->query('id_tempat_kpm');
+        $query = ModelsUser::query()
+            ->select(
+                'users.name',
+                'users.username as nim',
+                'm_t.jk',
+                'p_t.name as nama_prodi',
+                DB::raw("EXISTS(SELECT 1 FROM lamaran_kpm_tbl WHERE username_mahasiswa = users.username AND id_tempat_kpm = ?) as is_applied"),
+                DB::raw("(SELECT status FROM lamaran_kpm_tbl WHERE username_mahasiswa = users.username AND id_tempat_kpm = ? LIMIT 1) as application_status")
+            )
+            ->setBindings([$idTempatKpm, $idTempatKpm], 'select')
+            ->leftJoin('mahasiswa_tbl as m_t', 'users.username', '=', 'm_t.nim')
+            ->leftJoin('prodi_tbl as p_t', 'm_t.id_prodi', '=', 'p_t.id')
+            ->where('users.role', 'user')
+            // Exclude students who are already accepted in ANY KPM
+            ->whereNotExists(function ($q) {
+                $q->select(DB::raw(1))
+                    ->from('lamaran_kpm_tbl')
+                    ->whereColumn('lamaran_kpm_tbl.username_mahasiswa', 'users.username')
+                    ->where('lamaran_kpm_tbl.status', 'accepted');
+            });
 
-        $search = $request->search;
+        $search = $request->query('search');
+        $prodiId = $request->query('prodi_id');
+        $perPage = $request->query('perPage', 10);
+
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('users.name', 'like', "%$search%")
                     ->orWhere('users.username', 'like', "%$search%");
-            })->where('users.role', 'user');
-            $data = $query->get();
+            });
         }
 
-        return response()->json(['data' => $data]);
+        if ($prodiId) {
+            $query->where('m_t.id_prodi', $prodiId);
+        }
+
+        $data = $query->paginate($perPage);
+
+        return response()->json($data);
     }
     public function list_pelamar()
     {
@@ -169,7 +196,9 @@ class TempatKPM extends Controller
             'regency' => 'required',
             'sub_district' => 'required',
             'village' => 'required',
-            'qouta' => 'required|numeric'
+            'qouta' => 'required|numeric',
+            'latitude' => 'nullable|numeric',
+            'longitude' => 'nullable|numeric'
 
         ]);
         ModelsTempatKPM::create($validated);
@@ -210,6 +239,8 @@ class TempatKPM extends Controller
             'village' => 'required',
             'qouta' => 'required|numeric',
             'username_supervisor' => 'required',
+            'latitude' => 'nullable|numeric',
+            'longitude' => 'nullable|numeric'
 
         ]);
         $tempat_kpm = ModelsTempatKPM::find($id);
@@ -245,36 +276,37 @@ class TempatKPM extends Controller
             $query
                 ->select(
                     'tempat_kpm_tbl.id',
-                    'dt.name',
-                    'dt.regency',
-                    'dt.sub_district',
-                    'dt.village',
+                    DB::raw('COALESCE(dt.name, tempat_kpm_tbl.name) as name'),
+                    DB::raw('COALESCE(dt.regency, tempat_kpm_tbl.regency) as regency'),
+                    DB::raw('COALESCE(dt.sub_district, tempat_kpm_tbl.sub_district) as sub_district'),
+                    DB::raw('COALESCE(dt.village, tempat_kpm_tbl.village) as village'),
                     'tempat_kpm_tbl.username_supervisor',
                     'usr.name as nama_supervisor',
                     'tempat_kpm_tbl.qouta',
                     'tempat_kpm_tbl.quota_lk',
                     'tempat_kpm_tbl.quota_pr',
-                    DB::raw('COUNT(lkt.username_mahasiswa) as total'),
-                    DB::raw("SUM(CASE WHEN mtb.jk = 'Pria' THEN 1 ELSE 0 END) as total_male"),
-                    DB::raw("SUM(CASE WHEN mtb.jk = 'Wanita' THEN 1 ELSE 0 END) as total_female")
+                    DB::raw("SUM(CASE WHEN lkt.status = 'accepted' THEN 1 ELSE 0 END) as total"),
+                    DB::raw("SUM(CASE WHEN lkt.status = 'accepted' AND mtb.jk = 'Pria' THEN 1 ELSE 0 END) as total_male"),
+                    DB::raw("SUM(CASE WHEN lkt.status = 'accepted' AND mtb.jk = 'Wanita' THEN 1 ELSE 0 END) as total_female")
 
                 )
-                ->join('master_desa_tbl as dt', 'tempat_kpm_tbl.id_desa', '=', 'dt.id')
+                ->leftjoin('master_desa_tbl as dt', 'tempat_kpm_tbl.id_desa', '=', 'dt.id')
                 ->join('gelombang_tbl as gt', 'tempat_kpm_tbl.id_gelombang', '=', 'gt.id')
                 ->leftjoin('lamaran_kpm_tbl as lkt', 'tempat_kpm_tbl.id', '=', 'lkt.id_tempat_kpm')
                 ->leftjoin('mahasiswa_tbl as mtb', 'lkt.username_mahasiswa', '=', 'mtb.nim')
                 ->leftjoin("users as usr", 'tempat_kpm_tbl.username_supervisor', '=', 'usr.username')
-                ->where(function ($q) {
-                    $q->where('lkt.status', 'accepted')
-                        ->orWhereNull('lkt.status');
-                })
                 ->groupBy(
                     'tempat_kpm_tbl.id',
                     'dt.name',
                     'dt.regency',
                     'dt.sub_district',
                     'dt.village',
-                    'username_supervisor',
+                    'tempat_kpm_tbl.name',
+                    'tempat_kpm_tbl.regency',
+                    'tempat_kpm_tbl.sub_district',
+                    'tempat_kpm_tbl.village',
+                    'tempat_kpm_tbl.username_supervisor',
+                    'usr.name',
                     'tempat_kpm_tbl.qouta',
                     'tempat_kpm_tbl.quota_lk',
                     'tempat_kpm_tbl.quota_pr'
@@ -289,8 +321,8 @@ class TempatKPM extends Controller
             }
             if ($search) {
                 $query->where(function ($q) use ($search) {
-                    $q->where('dt.name', 'like', "%$search%");
-                    // ->orWhere('tahun', 'like', "%$search%");
+                    $q->where('dt.name', 'like', "%$search%")
+                        ->orWhere('tempat_kpm_tbl.name', 'like', "%$search%");
                 });
             }
 
@@ -334,9 +366,9 @@ class TempatKPM extends Controller
                 'tempat_kpm_tbl.quota_pr',
                 'tempat_kpm_tbl.id_gelombang',
                 'us.name as nama_supervisor',
-                DB::raw("(select SUM(total.jumlah) as jumlah from (SELECT mt.jk AS jenis_kelamin, COUNT(*) AS jumlah FROM lamaran_kpm_tbl lkt JOIN mahasiswa_tbl mt on lkt.username_mahasiswa  = mt.nim WHERE lkt.id_tempat_kpm = 71 and lkt.status = 'accepted' GROUP BY mt.jk) as total) as terisi"),
-                DB::raw("(select SUM(total.jumlah) as jumlah from (SELECT mt.jk AS jenis_kelamin, COUNT(*) AS jumlah FROM lamaran_kpm_tbl lkt JOIN mahasiswa_tbl mt on lkt.username_mahasiswa  = mt.nim WHERE lkt.id_tempat_kpm = 71 and lkt.status = 'accepted' and mt.jk = 'Pria' GROUP BY mt.jk) as total) as jumlah_pria"),
-                DB::raw("(select SUM(total.jumlah) as jumlah from (SELECT mt.jk AS jenis_kelamin, COUNT(*) AS jumlah FROM lamaran_kpm_tbl lkt JOIN mahasiswa_tbl mt on lkt.username_mahasiswa  = mt.nim WHERE lkt.id_tempat_kpm = 71 and lkt.status = 'accepted' and mt.jk = 'Wanita' GROUP BY mt.jk) as total) as jumlah_wanita")
+                DB::raw("(SELECT COUNT(*) FROM lamaran_kpm_tbl WHERE id_tempat_kpm = $id AND status = 'accepted') as terisi"),
+                DB::raw("(SELECT COUNT(*) FROM lamaran_kpm_tbl lkt JOIN mahasiswa_tbl mt ON lkt.username_mahasiswa = mt.nim WHERE lkt.id_tempat_kpm = $id AND lkt.status = 'accepted' AND mt.jk = 'Pria') as jumlah_pria"),
+                DB::raw("(SELECT COUNT(*) FROM lamaran_kpm_tbl lkt JOIN mahasiswa_tbl mt ON lkt.username_mahasiswa = mt.nim WHERE lkt.id_tempat_kpm = $id AND lkt.status = 'accepted' AND mt.jk = 'Wanita') as jumlah_wanita")
             )
                 ->join('master_desa_tbl as md', 'tempat_kpm_tbl.id_desa', '=', 'md.id')
                 ->leftjoin('users as us', 'tempat_kpm_tbl.username_supervisor', '=', 'us.username')

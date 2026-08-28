@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en" style="">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>EduPortal - Institution Selection</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+    rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+    rel="stylesheet">
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-fixed-variant": "#004395",
+            "on-primary-fixed": "#111c2d",
+            "surface-container": "#e5eeff",
+            "primary-container": "#1e293b",
+            "on-tertiary": "#ffffff",
+            "primary-fixed": "#d8e3fb",
+            "outline-variant": "#c5c6cd",
+            "surface-container-high": "#dce9ff",
+            "surface-container-lowest": "#ffffff",
+            "tertiary": "#111516",
+            "secondary-fixed": "#d8e2ff",
+            "on-tertiary-container": "#8d9092",
+            "on-primary-fixed-variant": "#3c475a",
+            "surface-container-low": "#eff4ff",
+            "secondary": "#0058be",
+            "on-secondary-container": "#fefcff",
+            "surface-dim": "#cbdbf5",
+            "secondary-fixed-dim": "#adc6ff",
+            "on-primary-container": "#8590a6",
+            "error": "#ba1a1a",
+            "inverse-on-surface": "#eaf1ff",
+            "surface-variant": "#d3e4fe",
+            "surface-container-highest": "#d3e4fe",
+            "on-error": "#ffffff",
+            "surface": "#f8f9ff",
+            "inverse-primary": "#bcc7de",
+            "secondary-container": "#2170e4",
+            "surface-tint": "#545f73",
+            "on-error-container": "#93000a",
+            "on-surface-variant": "#45474c",
+            "tertiary-fixed-dim": "#c4c7c9",
+            "on-surface": "#0b1c30",
+            "on-tertiary-fixed": "#191c1e",
+            "inverse-surface": "#213145",
+            "tertiary-fixed": "#e0e3e5",
+            "surface-bright": "#f8f9ff",
+            "primary-fixed-dim": "#bcc7de",
+            "outline": "#75777d",
+            "on-primary": "#ffffff",
+            "on-tertiary-fixed-variant": "#444749",
+            "on-secondary": "#ffffff",
+            "background": "#f8f9ff",
+            "tertiary-container": "#26292b",
+            "on-secondary-fixed": "#001a42",
+            "primary": "#091426",
+            "on-background": "#0b1c30",
+            "error-container": "#ffdad6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "margin-mobile": "1rem",
+            "stack-lg": "2rem",
+            "gutter": "1.5rem",
+            "stack-sm": "0.5rem",
+            "margin-desktop": "2.5rem",
+            "container-max": "1280px",
+            "stack-md": "1rem"
+          },
+          "fontFamily": {
+            "label-sm": ["Inter"],
+            "headline-xl": ["Inter"],
+            "headline-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-md": ["Inter"],
+            "body-md": ["Inter"]
+          },
+          "fontSize": {
+            "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "headline-xl": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "34px", "fontWeight": "600" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["14px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+
+    .material-symbols-outlined.fill {
+      font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+
+    /* Glassmorphism effects */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
+    }
+
+    .institution-card {
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .institution-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.1);
+      border-color: rgba(0, 88, 190, 0.2);
+    }
+  </style>
+</head>
+
+<body class="bg-surface text-on-surface min-h-screen flex flex-col relative overflow-x-hidden">
+  <!-- Background Accents (Subtle SaaS Feel) -->
+  <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none">
+    <div
+      class="absolute -top-40 -right-40 w-96 h-96 bg-primary-fixed rounded-full mix-blend-multiply filter blur-[100px] opacity-40">
+    </div>
+    <div
+      class="absolute top-40 -left-40 w-96 h-96 bg-secondary-fixed rounded-full mix-blend-multiply filter blur-[100px] opacity-30">
+    </div>
+  </div>
+  <!-- Top Navigation (Shared Component) -->
+  <header
+    class="bg-surface/80 dark:bg-primary/80 backdrop-blur-md docked full-width top-0 h-[72px] border-b border-outline-variant dark:border-on-tertiary-fixed-variant fixed top-0 right-0 left-0 z-40 flex justify-between items-center px-margin-desktop md:px-margin-desktop px-margin-mobile">
+    <div class="flex items-center gap-4">
+      <button
+        class="md:hidden p-2 rounded-full hover:bg-surface-container-high transition-colors text-on-surface-variant">
+        <span class="material-symbols-outlined">menu</span>
+      </button>
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-sm">
+          <span class="material-symbols-outlined text-on-primary fill">school</span>
+        </div>
+        <h1
+          class="font-headline-sm text-headline-sm font-bold text-on-surface dark:text-surface-bright hidden sm:block">
+          Admin Dashboard</h1>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <!-- Search (On Left conceptually, but grouped here for cleaner flex layout) -->
+
+      <div class="flex items-center gap-2 border-l border-outline-variant pl-4 ml-2">
+        <button
+          class="p-2 rounded-full text-on-surface-variant hover:text-secondary dark:hover:text-secondary-fixed transition-colors hover:bg-surface-container-high relative">
+          <span class="material-symbols-outlined">notifications</span>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full"></span>
+        </button>
+        <button
+          class="p-2 rounded-full text-on-surface-variant hover:text-secondary dark:hover:text-secondary-fixed transition-colors hover:bg-surface-container-high hidden sm:block">
+          <span class="material-symbols-outlined">help</span>
+        </button>
+        <div
+          class="ml-2 flex items-center gap-3 cursor-pointer hover:bg-surface-container-high p-1.5 rounded-xl transition-colors">
+          <div class="hidden md:flex flex-col items-end">
+            <span class="font-label-sm text-label-sm text-on-surface">Mashuri, Dr., S.Ag., M.A.</span>
+            <span class="font-label-sm text-label-sm text-on-surface-variant opacity-70">197103151999031000</span>
+          </div>
+          <img alt="Administrator Profile" class="w-10 h-10 rounded-full border border-outline-variant"
+            src="https://lh3.googleusercontent.com/aida-public/AB6AXuCmovBK7k6yrV6XAy3q7a3BfaVdulVaSoKO1Pn-wJJ5Ni-wXx1mCuiUv3gS30kITzZRD6VIzt4N9ZzmG5zQsVrvVmb-0dmm_vH9Jix_7YpumZhmVXDPqWF_sCw_QvjTwrE-CikuTq5pUUp6RSP24xSbpwb-2pzPTl-LaflrwmoUHFGjAtbSnC2bMIygahI0ADLEDgySo1FYJnZ9zxuzK75DI0rhLEuaXMJUELVLd3KkWBNxfDOq0coEH9-EZsDf14lP9J3sS5jjIXc_">
+          <span class="material-symbols-outlined text-on-surface-variant text-sm hidden sm:block">expand_more</span>
+        </div>
+      </div>
+    </div>
+  </header>
+  <!-- Main Content Canvas -->
+  <main class="flex-1 relative z-10 pt-[72px] pb-12">
+    <div class="max-w-[1280px] mx-auto px-margin-mobile md:px-margin-desktop py-stack-lg">
+      <!-- Welcome Header -->
+
+      <div class="grid grid-cols-5 grid-rows-5 gap-4">
+        <div class="col-span-3 row-span-5">
+
+          <!-- Institutions Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter mb-stack-lg">
+            <!-- Card 1 -->
+            <a class="institution-card glass-card border border-gray-800 rounded-xl overflow-hidden group block" href="#">
+              <!-- Premium Header Image/Gradient -->
+              <div class="h-32 relative bg-gradient-to-br from-primary to-secondary overflow-hidden">
+                <div class="absolute inset-0 opacity-20"
+                  style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 20px 20px;">
+                </div>
+                <div
+                  class="absolute right-0 bottom-0 translate-x-1/4 translate-y-1/4 w-32 h-32 bg-white/10 rounded-full blur-2xl">
+                </div>
+                <div
+                  class="absolute left-4 bottom-4 flex items-center justify-center w-12 h-12 bg-white/20 backdrop-blur-sm rounded-lg border border-white/30">
+                  <span class="material-symbols-outlined text-white fill text-2xl">domain</span>
+                </div>
+              </div>
+              <div class="p-6 bg-surface-container-lowest">
+                <div class="flex justify-between items-start mb-4">
+                  <div>
+                    <h3
+                      class="font-headline-sm text-headline-sm text-on-surface group-hover:text-secondary transition-colors line-clamp-1">
+                      SMA Al-Falah Abu Lam U</h3>
+                    <div
+                      class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant/30 mt-2">
+                      <span class="material-symbols-outlined text-[14px] text-secondary">calendar_today</span>
+                      <span class="font-label-sm text-label-sm text-on-surface-variant">PPKPM Ganjil
+                        2025/2026</span>
+                    </div>
+                  </div>
+                  <span
+                    class="material-symbols-outlined text-outline-variant group-hover:text-secondary group-hover:translate-x-1 transition-all">arrow_forward</span>
+                </div>
+                <div class="pt-4 border-t border-outline-variant/50 flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-outline-variant text-[18px]">group</span>
+                    <span class="font-body-sm text-body-sm text-on-surface-variant">Active Students</span>
+                  </div>
+                  <span
+                    class="font-label-md text-label-md text-on-surface bg-surface-container px-2 py-0.5 rounded">420</span>
+                </div>
+              </div>
+            </a>
+            <!-- Card 2 -->
+            <a class="institution-card glass-card border border-gray-800 rounded-xl overflow-hidden group block" href="#">
+              <!-- Premium Header Image/Gradient -->
+              <div class="h-32 relative bg-gradient-to-br from-[#0f172a] to-[#334155] overflow-hidden">
+                <div class="absolute inset-0 opacity-20"
+                  style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 20px 20px;">
+                </div>
+                <div
+                  class="absolute right-0 top-0 translate-x-1/4 -translate-y-1/4 w-32 h-32 bg-white/10 rounded-full blur-2xl">
+                </div>
+                <div
+                  class="absolute left-4 bottom-4 flex items-center justify-center w-12 h-12 bg-white/20 backdrop-blur-sm rounded-lg border border-white/30">
+                  <span class="material-symbols-outlined text-white fill text-2xl">menu_book</span>
+                </div>
+              </div>
+              <div class="p-6 bg-surface-container-lowest">
+                <div class="flex justify-between items-start mb-4">
+                  <div>
+                    <h3
+                      class="font-headline-sm text-headline-sm text-on-surface group-hover:text-secondary transition-colors line-clamp-1">
+                      SMPS Al-Falah Abu Lam U</h3>
+                    <div
+                      class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant/30 mt-2">
+                      <span class="material-symbols-outlined text-[14px] text-secondary">calendar_today</span>
+                      <span class="font-label-sm text-label-sm text-on-surface-variant">PPKPM Ganjil
+                        2025/2026</span>
+                    </div>
+                  </div>
+                  <span
+                    class="material-symbols-outlined text-outline-variant group-hover:text-secondary group-hover:translate-x-1 transition-all">arrow_forward</span>
+                </div>
+                <div class="pt-4 border-t border-outline-variant/50 flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-outline-variant text-[18px]">group</span>
+                    <span class="font-body-sm text-body-sm text-on-surface-variant">Active Students</span>
+                  </div>
+                  <span
+                    class="font-label-md text-label-md text-on-surface bg-surface-container px-2 py-0.5 rounded">385</span>
+                </div>
+              </div>
+            </a>
+          </div>
+          <!-- System Overview Section (Administrative Value Add) -->
+
+        </div>
+        <!-- Sidebar: Calendar & Info -->
+        <div class="col-span-2 row-span-5 col-start-4 border border-gray-800 flex flex-col gap-4 overflow-y-auto">
+
+          <!-- Mini Calendar -->
+          <div class="glass-card rounded-xl p-4 bg-surface-container-lowest">
+            <div class="flex items-center justify-between mb-3">
+              <button id="cal-prev" class="p-1 rounded-full hover:bg-surface-container-high transition-colors text-on-surface-variant">
+                <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+              </button>
+              <span id="cal-title" class="font-label-md text-label-md text-on-surface"></span>
+              <button id="cal-next" class="p-1 rounded-full hover:bg-surface-container-high transition-colors text-on-surface-variant">
+                <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+              </button>
+            </div>
+            <!-- Day headers -->
+            <div class="grid grid-cols-7 mb-1">
+              <span class="text-center font-label-sm text-label-sm text-secondary">M</span>
+              <span class="text-center font-label-sm text-label-sm text-secondary">T</span>
+              <span class="text-center font-label-sm text-label-sm text-secondary">W</span>
+              <span class="text-center font-label-sm text-label-sm text-secondary">T</span>
+              <span class="text-center font-label-sm text-label-sm text-secondary">F</span>
+              <span class="text-center font-label-sm text-label-sm text-on-surface-variant">S</span>
+              <span class="text-center font-label-sm text-label-sm text-on-surface-variant">S</span>
+            </div>
+            <!-- Day cells -->
+            <div id="cal-grid" class="grid grid-cols-7 gap-y-0.5"></div>
+          </div>
+
+          <!-- Upcoming Events -->
+          <div class="glass-card rounded-xl p-4 bg-surface-container-lowest">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="material-symbols-outlined text-secondary text-[18px]">event</span>
+              <span class="font-label-md text-label-md text-on-surface">Agenda Mendatang</span>
+            </div>
+            <ul class="flex flex-col gap-2">
+              <li class="flex gap-3 items-start">
+                <div class="mt-0.5 w-2 h-2 rounded-full bg-secondary flex-shrink-0 mt-1.5"></div>
+                <div>
+                  <p class="font-label-sm text-label-sm text-on-surface leading-snug">Ujian Tengah Semester</p>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant">26 Mei 2026</p>
+                </div>
+              </li>
+              <li class="flex gap-3 items-start">
+                <div class="mt-0.5 w-2 h-2 rounded-full bg-tertiary flex-shrink-0 mt-1.5"></div>
+                <div>
+                  <p class="font-label-sm text-label-sm text-on-surface leading-snug">Rapat Dewan Guru</p>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant">30 Mei 2026</p>
+                </div>
+              </li>
+              <li class="flex gap-3 items-start">
+                <div class="mt-0.5 w-2 h-2 rounded-full bg-error flex-shrink-0 mt-1.5"></div>
+                <div>
+                  <p class="font-label-sm text-label-sm text-on-surface leading-snug">Batas Input Nilai</p>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant">5 Jun 2026</p>
+                </div>
+              </li>
+              <li class="flex gap-3 items-start">
+                <div class="mt-0.5 w-2 h-2 rounded-full bg-secondary flex-shrink-0 mt-1.5"></div>
+                <div>
+                  <p class="font-label-sm text-label-sm text-on-surface leading-snug">Penerimaan Rapor</p>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant">15 Jun 2026</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+  <!-- Footer -->
+
+
+
+
+
+<script>
+  (function () {
+    const MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    const today = new Date();
+    let current = new Date(today.getFullYear(), today.getMonth(), 1);
+
+    function render() {
+      const year = current.getFullYear();
+      const month = current.getMonth();
+      document.getElementById('cal-title').textContent = MONTHS[month] + ' ' + year;
+
+      const grid = document.getElementById('cal-grid');
+      grid.innerHTML = '';
+
+      // Day of week for 1st (Mon=0)
+      let startDay = new Date(year, month, 1).getDay();
+      startDay = startDay === 0 ? 6 : startDay - 1;
+
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      // Empty cells before 1st
+      for (let i = 0; i < startDay; i++) {
+        grid.insertAdjacentHTML('beforeend', '<div></div>');
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const isToday = d === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+        const dow = new Date(year, month, d).getDay();
+        const isWeekend = dow === 0 || dow === 6;
+
+        // Mark event dates
+        const eventDays = [26];
+        const isEvent = eventDays.includes(d);
+
+        let cls = 'relative flex items-center justify-center h-7 w-7 mx-auto rounded-full text-[12px] font-medium transition-colors cursor-default select-none ';
+        if (isToday) {
+          cls += 'bg-secondary text-white font-bold';
+        } else if (isEvent) {
+          cls += 'bg-surface-container text-secondary ring-1 ring-secondary/40';
+        } else if (isWeekend) {
+          cls += 'text-on-surface-variant';
+        } else {
+          cls += 'text-on-surface hover:bg-surface-container-high';
+        }
+
+        grid.insertAdjacentHTML('beforeend', `
+          <div class="flex items-center justify-center py-0.5">
+            <span class="${cls}">${d}${isEvent && !isToday ? '<span class="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-secondary"></span>' : ''}</span>
+          </div>`);
+      }
+    }
+
+    document.getElementById('cal-prev').addEventListener('click', () => {
+      current.setMonth(current.getMonth() - 1);
+      render();
+    });
+    document.getElementById('cal-next').addEventListener('click', () => {
+      current.setMonth(current.getMonth() + 1);
+      render();
+    });
+
+    render();
+  })();
+</script>
+</body>
+
+</html>

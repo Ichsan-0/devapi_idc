@@ -30,7 +30,7 @@ const ListSupervisor = ({ daftarsupervisor, flash }) => {
                 },
             },
         },
-        { name: "name", label: "Nama" },
+        { name: "name", label: "Nama Supervisor" },
         { name: "username", label: "NIP/NIDN" },
         {
             name: "id",

@@ -140,6 +140,7 @@ class AdminKecamatanController extends Controller
         }
         $query->selectRaw(
             'ROW_NUMBER() OVER (ORDER BY users.id) AS row_index,
+               users.id as user_id,
                users.name as nama_opt,
                users.email,
                users.username'
@@ -152,5 +153,60 @@ class AdminKecamatanController extends Controller
     public function export()
     {
         return Excel::download(new OperatorKecamatanExport, 'Kredentials_Admin_kecamatan.xlsx');
+    }
+
+    public function showDetail($id)
+    {
+        return Inertia::render('Admin/pages/Pengguna/AdminKecamatan/DetailAdminKecamatan', [
+            'id' => $id,
+            'base_url' => url('/')
+        ]);
+    }
+
+    public function getDetail(Request $request)
+    {
+        try {
+            $id = $request->query('id');
+
+            $data = User::where('role', 'opt-kecamatan')
+                ->where('id', $id)
+                ->select('name', 'email', 'username')
+                ->first();
+
+            if (!$data) {
+                return response()->json([
+                    'message' => 'Data tidak ditemukan'
+                ], 404);
+            }
+
+            return response()->json([
+                'data' => $data
+            ], 200);
+        } catch (Exception $e) {
+            return response()->json([
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function updateDetail(Request $request)
+    {
+        try {
+            $id = $request->id;
+            $user = User::find($id);
+            if (!$user) {
+                return response()->json(['message' => 'User tidak ditemukan'], 404);
+            }
+
+            $user->update([
+                'name' => $request->name,
+                'email' => $request->email,
+                'username' => $request->username,
+            ]);
+
+            return response()->json(['message' => 'Berhasil memperbarui data'], 200);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 500);
+        }
     }
 }

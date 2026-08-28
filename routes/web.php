@@ -79,6 +79,10 @@ Route::middleware(['auth', 'supervisor-kpm'])->group(function () {
 
     Route::get('/supervisor-ppl/classroom/{id_sekolah}', [ClassroomPPLController::class, 'index']);
     Route::get('/supervisor-ppl/classroom/mahasiswa/{id_sekolah}/{nim}', [ClassroomPPLController::class, 'detailTugasMahasiswa']);
+
+    Route::get('/supervisor-kpm/profile', [\App\Http\Controllers\SupervisorKPM\ProfilController::class, 'index'])->name('supervisor-kpm.profile');
+    Route::get('/supervisor-ppl/profile', [\App\Http\Controllers\SupervisorKPM\ProfilController::class, 'indexPPL'])->name('supervisor-ppl.profile');
+    Route::post('/supervisor-kpm/profile/save', [\App\Http\Controllers\SupervisorKPM\ProfilController::class, 'save'])->name('supervisor-kpm.profile.save');
 });
 
 Route::middleware(['auth', 'admin'])->group(function () {
@@ -86,9 +90,11 @@ Route::middleware(['auth', 'admin'])->group(function () {
         Route::prefix('data')->group(function () {
             Route::get('master-sekolah', [SekolahController::class, 'listSekolah']);
             Route::get('master-sekolah/{id}', [SekolahController::class, 'viewSekolah']);
+            Route::post('master-sekolah/unshorten-maps', [SekolahController::class, 'unshortenMapsUrl']);
 
             Route::get('master-desa', [DesaMasterController::class, 'index']);
             Route::get('master-desa/{id}', [DesaMasterController::class, 'detail']);
+            Route::post('master-desa/unshorten-maps', [DesaMasterController::class, 'unshortenMapsUrl']);
 
 
 
@@ -141,6 +147,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/add', [AdminController::class, 'add'])->name('admin.add');
     Route::post('/admin/save', [AdminController::class, 'save'])->name('admin.save');
     Route::delete('/admin/delete/{email}', [AdminController::class, 'delete'])->name('admin.delete');
+    Route::get('/admin/edit-admin/{id}', [AdminController::class, 'edit'])->name('admin.edit');
 
     Route::get('/admin/mahasiswappkpm', [MahasiswaPPKPMController::class, 'all'])->name('admin.mahasiswappkpm.list');
 
@@ -213,7 +220,9 @@ Route::middleware(['auth', 'admin'])->group(function () {
 
 
     Route::get('/admin/admin-sekolah/list', [AdminSekolahController::class, 'index']);
+    Route::get('/admin/admin-sekolah/detail/{id}', [AdminSekolahController::class, 'detail']);
     Route::get('/admin/admin-kecamatan/list', [AdminKecamatanController::class, 'index']);
+    Route::get('/admin/admin-kecamatan/detail/{id}', [AdminKecamatanController::class, 'showDetail']);
 
 
     // Pengguna
@@ -237,9 +246,7 @@ Route::middleware(['auth', 'supervisor'])->group(function () {
     Route::patch('/supervisor/updatenilai/{id}', [SupervisorController::class, 'updatenilai']);
 });
 
-Route::middleware(['auth', 'admin'])->group(function () {
-    Route::get('/supervisor/dashboard', [SupervisorController::class, 'index'])->name("supervisor.dashboard");
-});
+
 
 Route::middleware(['auth', 'user', 'verified'])->group(function () {
     // Route::get('/', [HomeControler::class, 'index'])->name("frontpage")->middleware(['profil', 'open_kpm']);
@@ -257,6 +264,10 @@ Route::middleware(['auth', 'user', 'verified'])->group(function () {
     Route::get('/profil', [MahasiswaProfilController::class, 'index'])->name("profil");
     Route::get('/grade', [NilaiController::class, 'index'])->name("nilai")->middleware(['profil']);
     Route::post('/profil/save', [MahasiswaProfilController::class, 'save'])->name('profil.save')->middleware(['save_profil']);
+    Route::post('/mahasiswa/set-coordinate', [MahasiswaController::class, 'setCoordinate'])->name('mahasiswa.set-coordinate');
+    Route::post('/mahasiswa/unshorten-maps', [MahasiswaController::class, 'unshortenMapsUrl'])->name('mahasiswa.unshorten-maps');
+
+
 
     Route::get('/student/classroom/{id}/task', [StudentClassroomController::class, 'tasks']);
     Route::get('/student/classroom/{id_kelas}/task/detail/{id_tugas}', [StudentClassroomController::class, 'detail_tugas']);

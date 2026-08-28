@@ -67,7 +67,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
         >
             {/* <!-- SIDEBAR HEADER --> */}
             <div className="flex items-center justify-between gap-2 px-6 py-5.5 lg:py-6.5">
-                <NavLink to="/admin/dashboard">
+                <NavLink href="/supervisor/classroom/home">
                     <h1 className="text-3xl font-bold text-white">IDC</h1>
                 </NavLink>
 
@@ -210,12 +210,12 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
                                     return (
                                         <React.Fragment>
                                             <NavLink
-                                                to="#"
+                                                href="#"
                                                 className={`group relative flex items-center gap-2.5 rounded-sm px-4 py-2 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${
                                                     (pathname ===
-                                                        "/admin/data" ||
+                                                        "/supervisor/classroom/home" ||
                                                         pathname.includes(
-                                                            "data"
+                                                            "classroom"
                                                         )) &&
                                                     "bg-graydark dark:bg-meta-4"
                                                 }`}

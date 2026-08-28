@@ -48,7 +48,9 @@ class Mahasiswa extends Model
         'jk',
         'alamat_asal',
         'program_studi',
-        'id_gelombang'
+        'id_gelombang',
+        'latitude',
+        'longitude'
     ];
 
     protected $table = 'mahasiswa_tbl';

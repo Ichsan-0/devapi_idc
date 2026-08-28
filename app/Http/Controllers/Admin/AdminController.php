@@ -14,12 +14,15 @@ class AdminController extends Controller
         $daftaraadmin = User::where('role', '=', 'admin')
             ->select('users.username', 'users.name', 'users.email', 'users.id')
             ->get();
-        return Inertia::render('Admin/pages/Pengguna/Admin/ListAdmin', ['daftaradmin' => $daftaraadmin]);
+        return Inertia::render('Admin/pages/Pengguna/Admin/ListAdmin', [
+            'daftaradmin' => $daftaraadmin,
+            'base_url' => url('/')
+        ]);
     }
 
     public function add()
     {
-        return Inertia::render('Admin/pages/Pengguna/Admin/AddAdmin');
+        return Inertia::render('Admin/pages/Pengguna/Admin/AddAdmin', ['base_url' => url('/')]);
     }
     public function save(Request $request)
     {
@@ -46,5 +49,34 @@ class AdminController extends Controller
             return redirect('admin/daftaradmin')->with('message', ['success' => 'Berhasil Menghapus Admin']);
         }
         return redirect('admin/daftaradmin')->with('message', ['error' => 'Terjadi kesalahan']);
+    }
+
+    public function edit($id)
+    {
+        return Inertia::render('Admin/pages/Pengguna/Admin/DetailAdmin', [
+            'id' => $id,
+            'base_url' => url('/')
+        ]);
+    }
+
+    public function getDetail(Request $request)
+    {
+        $id = $request->id;
+        $admin = User::where('id', $id)->first();
+        return response()->json(['data' => $admin]);
+    }
+
+    public function updateDetail(Request $request)
+    {
+        $id = $request->id;
+        $admin = User::find($id);
+        if ($admin) {
+            $admin->name = $request->name;
+            $admin->email = $request->email;
+            $admin->username = $request->username;
+            $admin->save();
+            return response()->json(['message' => 'Berhasil Memperbarui Data Admin']);
+        }
+        return response()->json(['message' => 'Admin tidak ditemukan'], 404);
     }
 }

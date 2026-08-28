@@ -165,7 +165,7 @@ const Nilai = ({ access_token, auth }) => {
                                         "PPKPM" ||
                                         dataMahasiswa.cluster_kegiatan ===
                                             "PPL") && (
-                                        <div className="flex flex-col border p-3 rounded-md w-full gap-y-3">
+                                        <div className="flex flex-col border border-black/70 p-3 rounded-md w-full gap-y-3">
                                             <h3 className="font-semibold text-md">
                                                 {dataMahasiswa.nama_tempat_ppl}
                                             </h3>
@@ -190,13 +190,15 @@ const Nilai = ({ access_token, auth }) => {
                                                         }
                                                     </p>
                                                 </li>
-                                                <li>
-                                                    <p className="font-normal">
-                                                        Total
-                                                    </p>
-                                                    <p>
-                                                        {dataMahasiswa.SM_PPL}
-                                                    </p>
+                                                <hr className="border-b border-black/70 w-full"/>
+                                                <li className="w-1/3">
+                                                        <p className="font-normal">
+                                                            Total
+                                                        </p>
+                                                        <p>
+                                                            {dataMahasiswa.SM_PPL}
+                                                        </p>
+
                                                 </li>
                                             </ul>
                                         </div>
@@ -205,7 +207,7 @@ const Nilai = ({ access_token, auth }) => {
                                         "PPKPM" ||
                                         dataMahasiswa.cluster_kegiatan ===
                                             "KPM") && (
-                                        <div className="flex flex-col border p-3 rounded-md w-full gap-y-3">
+                                        <div className="flex flex-col border border-black/70 p-3 rounded-md w-full gap-y-3">
                                             <h3 className="font-semibold text-md">
                                                 {dataMahasiswa.nama_tempat_kpm}
                                             </h3>
@@ -230,6 +232,7 @@ const Nilai = ({ access_token, auth }) => {
                                                         }
                                                     </p>
                                                 </li>
+                                                <hr className="border-b border-black/70 w-full"/>
                                                 <li>
                                                     <p className="font-normal">
                                                         Total
@@ -242,7 +245,7 @@ const Nilai = ({ access_token, auth }) => {
                                         </div>
                                     )}
 
-                                    <div className="flex flex-col border p-3 rounded-md w-full gap-y-3">
+                                    <div className="flex flex-col border border-black/70 p-3 rounded-md w-full gap-y-3">
                                         <h3 className="font-semibold text-md">
                                             Nilai Akhir
                                         </h3>
@@ -285,7 +288,7 @@ const Nilai = ({ access_token, auth }) => {
                                                 />
                                             </li>
                                         </ul>
-                                        <div>
+                                        <div className="flex justify-end pt-3 border-t border-black/70">
                                             {dataMahasiswa.nilai_ppkpm > 68 && (
                                                 <Button
                                                     sx={{

@@ -1,7 +1,4 @@
-import React from "react";
-
-import Sidebar from "@/Components/admin/Sidebar/Sidebar";
-import Header from "@/Components/admin/Header/Header";
+import React, { useState, useEffect } from "react";
 import MUIDataTable from "mui-datatables";
 import { Head, Link, router } from "@inertiajs/react";
 import { Alert, Button, Snackbar } from "@mui/material";
@@ -9,8 +6,10 @@ import { MdDelete, MdOpenInNew } from "react-icons/md";
 import { GrFormView } from "react-icons/gr";
 import { TiEdit } from "react-icons/ti";
 import Modal from "@/Components/Modal";
-import { useState } from "react";
-import { useEffect } from "react";
+
+import AdminLayout from "@/Layouts/Admin/AdminLayout";
+import PageBreadcrumb from "@/Components/PageBreadcrumb";
+import Card from "@/Components/Card";
 
 const ListProdi = ({ daftarprodi, flash }) => {
     const [openDialog, setOpenDialog] = useState(false);
@@ -30,7 +29,7 @@ const ListProdi = ({ daftarprodi, flash }) => {
                 },
             },
         },
-        { name: "name", label: "Nama" },
+        { name: "name", label: "Nama Prodi" },
         { name: "kode", label: "Kode" },
         {
             name: "id",
@@ -40,13 +39,7 @@ const ListProdi = ({ daftarprodi, flash }) => {
                     <div className="flex flex-row justify-center items-center gap-x-2">
                         <ul className="flex flex-row justify-center items-center text-lg">
                             <li
-                                className="bg-green-500 text-white p-1 rounded-l-md cursor-pointer hover:scale-[1.1]"
-                                onClick={(e) => handleOnViewClick(e, value)}
-                            >
-                                <MdOpenInNew />
-                            </li>
-                            <li
-                                className="p-1 bg-yellow-500 text-white cursor-pointer hover:scale-[1.1]"
+                                className="p-1 bg-yellow-500 text-white rounded-l-md cursor-pointer hover:scale-[1.1]"
                                 onClick={(e) => handleOnEditClick(e, value)}
                             >
                                 <TiEdit />
@@ -79,10 +72,6 @@ const ListProdi = ({ daftarprodi, flash }) => {
         setIdObjToDelete(null);
     };
 
-    const handleOnViewClick = (e, id) => {
-        e.preventDefault();
-        router.visit(`/admin/prodi/edit/${id}`);
-    };
 
     const handleOnEditClick = (e, id) => {
         e.preventDefault();
@@ -123,22 +112,46 @@ const ListProdi = ({ daftarprodi, flash }) => {
     };
 
     return (
-        <section className="main flex">
+        <AdminLayout>
             <Head title="Prodi" />
-            <div className="sidebarWrapper flex">
-                <Sidebar tabId={1} />
-            </div>
-            <div className="flex w-full ml-72 flex-col">
-                <Header></Header>
+            <div className="flex flex-col">
+                <PageBreadcrumb pageTitle="Daftar Program Studi" />
 
                 <Modal
                     show={openDialog}
                     closeable={true}
                     onClose={onDialogClose}
-                    onConfirm={() => handleConfirmClick()}
-                ></Modal>
-                <div className="space"></div>
-                <div className="px-3 ">
+                >
+                    <div className="p-6">
+                        <h2 className="text-lg font-medium text-gray-900">
+                            Konfirmasi Hapus Program Studi
+                        </h2>
+                        <p className="mt-3 text-sm text-gray-600">
+                            Apakah Anda yakin ingin menghapus Program Studi ini? Data yang telah dihapus tidak dapat dikembalikan.
+                        </p>
+                        <div className="mt-6 flex justify-end gap-3">
+                            <Button 
+                                variant="outlined" 
+                                color="inherit" 
+                                onClick={onDialogClose}
+                                sx={{ textTransform: 'none', fontWeight: 600 }}
+                            >
+                                Batal
+                            </Button>
+                            <Button 
+                                variant="contained" 
+                                color="error" 
+                                onClick={handleConfirmClick}
+                                disableElevation
+                                sx={{ textTransform: 'none', fontWeight: 600 }}
+                            >
+                                Ya, Hapus Data
+                            </Button>
+                        </div>
+                    </div>
+                </Modal>
+                
+                <Card title="Daftar Program Studi">
                     <div className="flex w-full justify-end gap-x-3 py-2">
                         <Button
                             variant="outlined"
@@ -160,12 +173,12 @@ const ListProdi = ({ daftarprodi, flash }) => {
                         </Button>
                     </div>
                     <MUIDataTable
-                        title={"Daftar Program Studi"}
+                        title={""}
                         data={daftarprodi}
                         columns={columns}
                         options={options}
                     />
-                </div>
+                </Card>
             </div>
             <Snackbar
                 open={notify}
@@ -185,7 +198,7 @@ const ListProdi = ({ daftarprodi, flash }) => {
                     {flash.message && flash.message[notifyStatus]}
                 </Alert>
             </Snackbar>
-        </section>
+        </AdminLayout>
     );
 };
 

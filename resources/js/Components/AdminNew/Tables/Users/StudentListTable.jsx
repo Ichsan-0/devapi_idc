@@ -525,7 +525,8 @@ const StudentListTable = () => {
                         <tbody className="divide-y divide-gray-100 dark:divide-white/[0.05]">
                             {loading
                                 ? renderSkeletonRows()
-                                : data?.data?.map((row, idx) => (
+                                : data?.data?.length > 0 ? (
+                                    data.data.map((row, idx) => (
                                       <tr key={row.id + "-" + idx}>
                                           <td className="px-4 py-3">
                                               {(currentPage - 1) *
@@ -554,8 +555,12 @@ const StudentListTable = () => {
                                           <td className="px-4 py-3">
                                               {row.nilai_micro_teaching}
                                           </td>
-                                          <td className="px-4 py-3">
-                                              {row.nama_gelombang}
+                                          <td className="px-4 py-3 text-sm">
+                                              {row.nama_gelombang || (
+                                                  <span className="text-gray-400 italic text-xs">
+                                                      Belum memilih gelombang
+                                                  </span>
+                                              )}
                                           </td>
                                           <td className="px-4 py-3">
                                               <Badge
@@ -564,21 +569,13 @@ const StudentListTable = () => {
                                                       getStatusColor(row?.status)
                                                   }
                                               >
-
+ 
                                                       {getMappingStatus(row?.status)}
                                               </Badge>
                                           </td>
-
+ 
                                           <td className="px-4 py-3">
                                               <div className="flex gap-x-2 items-center justify-center">
-                                                  {/* <button
-                                                      onClick={() =>
-                                                          handleDelete(row.id)
-                                                      }
-                                                      className="text-gray-500 cursor-pointer hover:text-error-500"
-                                                  >
-                                                      <FaRegTrashCan />
-                                                  </button> */}
                                                   <Link
                                                       href={`/admin/users/student/detail?x=${row.nim}`}
                                                       className="text-gray-500 cursor-pointer hover:text-gray-800"
@@ -588,7 +585,21 @@ const StudentListTable = () => {
                                               </div>
                                           </td>
                                       </tr>
-                                  ))}
+                                    ))
+                                ) : (
+                                    <tr>
+                                        <td colSpan="11" className="px-4 py-10 text-center text-gray-500">
+                                            <div className="flex flex-col items-center justify-center">
+                                                <p className="text-lg font-medium">Tidak ada data mahasiswa</p>
+                                                <p className="text-sm">
+                                                    {selectedGelombangData 
+                                                        ? `Tidak ada mahasiswa pada gelombang ${selectedGelombangData.name}` 
+                                                        : "Semua mahasiswa sudah memiliki gelombang"}
+                                                </p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                )}
                         </tbody>
                     </table>
                 </div>

@@ -12,13 +12,30 @@ import { config } from "@/config/config";
 import { useEffect } from "react";
 import { desa, kabupaten, kecamatan } from "daftar-wilayah-indonesia";
 import LoaderOnButton from "@/Components/LoaderOnButtn";
+import { MapContainer, TileLayer, Marker, useMap, Circle, useMapEvents } from "react-leaflet";
+import "leaflet/dist/leaflet.css";
+import L from "leaflet";
 
-export default function ViewSekolah({id}) {
+// Fix Marker Icon Leaflet
+import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
+import markerIcon from "leaflet/dist/images/marker-icon.png";
+import markerShadow from "leaflet/dist/images/marker-shadow.png";
+
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+    iconRetinaUrl: markerIcon2x,
+    iconUrl: markerIcon,
+    shadowUrl: markerShadow,
+});
+
+export default function ViewSekolah({id, max_radius}) {
     const [formData, setFormData] = useState({
         name: "",
         regency: "",
         sub_district: "",
         village: "",
+        latitude: "",
+        longitude: "",
     });
 
     const [dataKabupaten, setDataKabupaten] = useState(kabupaten('11'))
@@ -30,6 +47,11 @@ export default function ViewSekolah({id}) {
     const [subDistrict, setSubDistrict] = useState(null);
     const [village, setVillage] = useState(null);
     const { openModal, closeModal, isOpen } = useModal();
+    
+    // Poin: Additional States for Smart Locator
+    const [isSearchingLocation, setIsSearchingLocation] = useState(false);
+    const [maxRadius, setMaxRadius] = useState(max_radius || 10);
+    const [addressLabel, setAddressLabel] = useState("");
 
     const getData = async ()=>{
         try{
@@ -41,18 +63,32 @@ export default function ViewSekolah({id}) {
             setSubDistrict(getKecamatan(response.data?.data?.sub_district, response.data?.data?.regency));
             setVillage(getDesa(response.data?.data?.village, response.data?.data?.sub_district))
             
+            // Poin: Sync Max Radius from Settings
+            if (response.data.max_radius) {
+                setMaxRadius(response.data.max_radius);
+            }
 
-        
-
+            if (response.data.data.latitude && response.data.data.longitude) {
+                fetchAddressFromCoords(response.data.data.latitude, response.data.data.longitude);
+            }
         }catch(error){
             setLoading(false);
-
         }finally{
             setLoading(false);
-
         }
-        
     }
+
+    const fetchAddressFromCoords = async (lat, lon) => {
+        try {
+            const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`);
+            const data = await response.json();
+            if (data && data.display_name) {
+                setAddressLabel(data.display_name);
+            }
+        } catch (error) {
+            console.error("Reverse geocoding error:", error);
+        }
+    };
 
     const handleSave = async (e) => {
         e.preventDefault();
@@ -63,6 +99,8 @@ export default function ViewSekolah({id}) {
             payload.append("regency", formData.regency);
             payload.append("sub_district", formData.sub_district);
             payload.append("village", formData.village);
+            payload.append("latitude", formData.latitude || "");
+            payload.append("longitude", formData.longitude || "");
 
             await axios.post(
                 `${config.base_url}/api/admin/data/master-sekolah/${id}?_method=PATCH`,
@@ -93,10 +131,142 @@ export default function ViewSekolah({id}) {
 
     }, []);
 
+    // Poin: Layered Auto Geocoding
+    const handleAutoGeocode = async () => {
+        if (!regency?.nama) return;
+
+        setIsSearchingLocation(true);
+        try {
+            // Priority 1: Full Address (Village, Sub-District, Regency)
+            let query = `${regency.nama}, Aceh, Indonesia`;
+            if (subDistrict?.nama) query = `${subDistrict.nama}, ${query}`;
+            if (village?.nama) query = `${village.nama}, ${query}`;
+
+            let response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`);
+            let results = await response.json();
+
+            // Fallback: If Village level fails, try Sub-District level
+            if ((!results || results.length === 0) && subDistrict?.nama) {
+                query = `${subDistrict.nama}, ${regency.nama}, Aceh, Indonesia`;
+                response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`);
+                results = await response.json();
+            }
+
+            if (results && results.length > 0) {
+                const newLat = parseFloat(results[0].lat);
+                const newLon = parseFloat(results[0].lon);
+                setFormData(prev => ({
+                    ...prev,
+                    latitude: newLat,
+                    longitude: newLon
+                }));
+                fetchAddressFromCoords(newLat, newLon);
+            }
+        } catch (error) {
+            console.error("Auto geocoding error:", error);
+        } finally {
+            setIsSearchingLocation(false);
+        }
+    };
+
+    useEffect(() => {
+        const timeoutId = setTimeout(() => {
+            if (village || subDistrict || regency) {
+                handleAutoGeocode();
+            }
+        }, 1200);
+        return () => clearTimeout(timeoutId);
+    }, [village, subDistrict, regency]);
+
+    // Poin: Magic Link & Coords Detection
+    const handleLocationSearch = async (query) => {
+        if (!query) return;
+
+        // Poin: Google Maps Long URL Detection
+        // Format: ...@lat,lon...
+        const gmapsRegex = /@(-?\d+\.\d+),(-?\d+\.\d+)/;
+        const gmapsMatch = query.match(gmapsRegex);
+
+        // Poin: Raw Coords Detection
+        // Format: lat, lon
+        const coordsRegex = /^(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)$/;
+        const coordsMatch = query.match(coordsRegex);
+
+        // Poin: Short URL Detection (maps.app.goo.gl)
+        const isShortUrl = query.includes('maps.app.goo.gl') || query.includes('goo.gl/maps');
+
+        if (gmapsMatch || coordsMatch || isShortUrl) {
+            if (isShortUrl) {
+                setIsSearchingLocation(true);
+                try {
+                    const response = await axios.post(`${config.base_url}/api/admin/data/master-sekolah/unshorten-maps`, { url: query });
+                    if (response.data.status === 'success') {
+                        const { lat, lon } = response.data;
+                        const newLat = parseFloat(lat);
+                        const newLon = parseFloat(lon);
+                        setFormData(prev => ({
+                            ...prev,
+                            latitude: newLat,
+                            longitude: newLon
+                        }));
+                        fetchAddressFromCoords(newLat, newLon);
+                    }
+                } catch (error) {
+                    console.error("Short URL unshorten error:", error);
+                } finally {
+                    setIsSearchingLocation(false);
+                }
+                return;
+            }
+
+            const lat = parseFloat(gmapsMatch ? gmapsMatch[1] : coordsMatch[1]);
+            const lon = parseFloat(gmapsMatch ? gmapsMatch[2] : coordsMatch[2]);
+            
+            setFormData(prev => ({
+                ...prev,
+                latitude: lat,
+                longitude: lon
+            }));
+            fetchAddressFromCoords(lat, lon);
+        }
+    };
+
+    // Helper Component for Map Events
+    function MapEventsHandler({ onLocationChange }) {
+        useMapEvents({
+            click(e) {
+                const { lat, lng } = e.latlng;
+                onLocationChange(lat, lng);
+            },
+        });
+        return null;
+    }
+
+    // Helper to fly map to new coordinates
+    function ChangeView({ center }) {
+        const map = useMap();
+        useEffect(() => {
+            if (center[0] && center[1]) {
+                map.flyTo(center, 15);
+            }
+        }, [center]);
+        return null;
+    }
+
     
 
+    // Poin: Helper for Map Recenter in Outer View
+    function RecenterMap({ position }) {
+        const map = useMap();
+        useEffect(() => {
+            if (position && position[0] && position[1]) {
+                map.setView(position, 15);
+            }
+        }, [position]);
+        return null;
+    }
+
     const getKabupaten = (kode) => {
-        
         return kabupaten('11').find((item)=> item.kode == kode);
     }
 
@@ -118,7 +288,7 @@ export default function ViewSekolah({id}) {
                         <MasterSekolahViewSkeleton />
                     ) : (
                         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-                            <div>
+                            <div className="flex-grow">
                                 <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90 lg:mb-6">
                                     Informasi Sekolah
                                 </h4>
@@ -158,6 +328,51 @@ export default function ViewSekolah({id}) {
                                         <p className="text-sm font-medium text-gray-800 dark:text-white/90">
                                             {getDesa(formData?.village, formData?.sub_district)?.nama}
                                         </p>
+                                    </div>
+
+                                    <div>
+                                        <p className="mb-2 text-xs leading-normal text-gray-500 dark:text-gray-400">
+                                            Koordinat (Latitude, Longitude)
+                                        </p>
+                                        <p className="text-sm font-medium text-gray-800 dark:text-white/90">
+                                            {formData.latitude && formData.longitude 
+                                                ? `${formData.latitude}, ${formData.longitude}` 
+                                                : "Belum diset"}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                {/* Map View Section (Outer) */}
+                                <div className="mt-8">
+                                    <p className="mb-4 text-xs leading-normal text-gray-500 dark:text-gray-400">
+                                        Lokasi Sekolah di Peta
+                                    </p>
+                                    <div className="h-[350px] w-full rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-800 z-0">
+                                        <MapContainer 
+                                            center={formData.latitude && formData.longitude ? [formData.latitude, formData.longitude] : [5.5501, 95.3193]} 
+                                            zoom={15} 
+                                            style={{ height: '100%', width: '100%' }}
+                                        >
+                                            <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+                                            {formData.latitude && formData.longitude && (
+                                                <>
+                                                    <Marker position={[formData.latitude, formData.longitude]} />
+                                                    <Circle
+                                                        key={`outer-radius-sekolah-${maxRadius}-${formData.latitude}-${formData.longitude}`}
+                                                        center={[formData.latitude, formData.longitude]}
+                                                        radius={parseFloat(maxRadius) * 950}
+                                                        pathOptions={{
+                                                            fillColor: '#3b82f6',
+                                                            fillOpacity: 0.1,
+                                                            color: '#3b82f6',
+                                                            weight: 1,
+                                                            dashArray: '5, 5'
+                                                        }}
+                                                    />
+                                                </>
+                                            )}
+                                            <RecenterMap position={formData.latitude && formData.longitude ? [formData.latitude, formData.longitude] : null} />
+                                        </MapContainer>
                                     </div>
                                 </div>
                             </div>
@@ -378,6 +593,120 @@ export default function ViewSekolah({id}) {
                                                         />
                                                     )}
                                                 ></Autocomplete>
+                                            </div>
+                                            <div className="flex flex-col w-full lg:col-span-2">
+                                                <Autocomplete
+                                                    freeSolo
+                                                    id="magic-search"
+                                                    options={[]}
+                                                    onInputChange={(e, value) => handleLocationSearch(value)}
+                                                    renderInput={(params) => (
+                                                        <>
+                                                            <TextField
+                                                                {...params}
+                                                                label="Cari Tempat / Paste Link Google Maps / Koordinat"
+                                                                placeholder="Paste link maps atau ketik nama tempat..."
+                                                                helperText={isSearchingLocation ? "Sedang mencari lokasi..." : "Tip: Anda bisa menempelkan URL Google Maps atau koordinat langsung di sini"}
+                                                                sx={{
+                                                                    "& .MuiOutlinedInput-root.Mui-focused": { outline: "none", boxShadow: "none" },
+                                                                }}
+                                                            />
+                                                            {/* Poin: UI Instructions for Magic Link */}
+                                                            <div className="mt-1 flex items-center gap-1.5 px-1">
+                                                                <div className="flex h-4 w-4 items-center justify-center rounded-full bg-blue-50 dark:bg-blue-900/30">
+                                                                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="text-blue-600 dark:text-blue-400">
+                                                                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                                                                    </svg>
+                                                                </div>
+                                                                <span className="text-[10px] font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wider">Smart Village Locator Active</span>
+                                                            </div>
+                                                        </>
+                                                    )}
+                                                />
+                                            </div>
+
+                                            <div className="flex flex-col w-full lg:col-span-2 mt-2">
+                                                <div className="p-3 bg-gray-50 dark:bg-white/5 rounded-xl border border-dashed border-gray-300 dark:border-gray-700">
+                                                    <h6 className="text-xs font-bold text-gray-700 dark:text-gray-300 mb-2 flex items-center gap-1.5">
+                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                                            <circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>
+                                                        </svg>
+                                                        Cara Cepat Ambil Lokasi:
+                                                    </h6>
+                                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                                        <div className="flex items-start gap-2">
+                                                            <div className="mt-1 flex-shrink-0 w-4 h-4 bg-white dark:bg-gray-800 rounded flex items-center justify-center text-[10px] font-bold border border-gray-200">1</div>
+                                                            <p className="text-[11px] text-gray-500 leading-tight">Buka Google Maps di Browser, <b>Salin URL</b> di atas, lalu paste ke kotak pencarian di atas.</p>
+                                                        </div>
+                                                        <div className="flex items-start gap-2">
+                                                            <div className="mt-1 flex-shrink-0 w-4 h-4 bg-white dark:bg-gray-800 rounded flex items-center justify-center text-[10px] font-bold border border-gray-200">2</div>
+                                                            <p className="text-[11px] text-gray-500 leading-tight"><b>Klik Kanan</b> pada titik di Google Maps, klik pada <b>Angka Koordinat</b> untuk menyalin, lalu paste di sini.</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div className="flex flex-col w-full lg:col-span-2">
+                                                <div className="h-[250px] w-full rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-800 relative z-0">
+                                                    <MapContainer
+                                                        center={[formData.latitude || 5.5501, formData.longitude || 95.3193]}
+                                                        zoom={13}
+                                                        style={{ height: "100%", width: "100%" }}
+                                                    >
+                                                        <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+                                                        <ChangeView center={[formData.latitude, formData.longitude]} />
+                                                        <MapEventsHandler
+                                                            onLocationChange={(lat, lng) => {
+                                                                setFormData({ ...formData, latitude: lat, longitude: lng });
+                                                                fetchAddressFromCoords(lat, lng);
+                                                            }}
+                                                        />
+                                                        {formData.latitude && formData.longitude && (
+                                                            <>
+                                                                <Marker position={[formData.latitude, formData.longitude]} />
+                                                                <Circle
+                                                                    key={`modal-radius-sekolah-${maxRadius}-${formData.latitude}-${formData.longitude}`}
+                                                                    center={[formData.latitude, formData.longitude]}
+                                                                    radius={parseFloat(maxRadius) * 950}
+                                                                    pathOptions={{ color: 'blue', fillColor: 'blue', fillOpacity: 0.1 }}
+                                                                />
+                                                            </>
+                                                        )}
+                                                    </MapContainer>
+                                                </div>
+                                                {addressLabel && (
+                                                    <div className="mt-2 px-3 py-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-100 dark:border-blue-800/30">
+                                                        <p className="text-[11px] text-blue-700 dark:text-blue-300 flex items-center gap-1.5">
+                                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                                                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+                                                            </svg>
+                                                            {addressLabel}
+                                                        </p>
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            <div className="flex flex-col w-full">
+                                                <TextField
+                                                    id="latitude"
+                                                    type="text"
+                                                    value={formData.latitude || ""}
+                                                    label="Latitude"
+                                                    placeholder="-5.xxxx"
+                                                    sx={{ width: "100%" }}
+                                                    onChange={(e) => setFormData({ ...formData, latitude: e.target.value })}
+                                                ></TextField>
+                                            </div>
+                                            <div className="flex flex-col w-full">
+                                                <TextField
+                                                    id="longitude"
+                                                    type="text"
+                                                    value={formData.longitude || ""}
+                                                    label="Longitude"
+                                                    placeholder="95.xxxx"
+                                                    sx={{ width: "100%" }}
+                                                    onChange={(e) => setFormData({ ...formData, longitude: e.target.value })}
+                                                ></TextField>
                                             </div>
                                         </div>
                                     </div>

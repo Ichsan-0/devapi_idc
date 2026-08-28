@@ -43,7 +43,7 @@ const ListMahsiswa = ({ daftarmahasiswa, flash }) => {
                 },
             },
         },
-        { name: "name", label: "Nama" },
+        { name: "name", label: "Nama Mahasiswa" },
         { name: "nim", label: "NIM" },
 
         { name: "nama_prodi", label: "Prodi" },

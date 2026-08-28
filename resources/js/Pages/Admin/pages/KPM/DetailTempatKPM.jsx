@@ -54,7 +54,7 @@ export const DetailTempatKPM = ({ tempat_kpm, pelamar }) => {
 
         {
             name: "pelamar",
-            label: "Nama",
+            label: "Nama Mahasiswa",
             options: {
                 customBodyRender: (value) => <p>{value.name}</p>,
             },

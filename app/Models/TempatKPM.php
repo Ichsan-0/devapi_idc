@@ -23,7 +23,9 @@ class TempatKPM extends Model
         'id_desa',
         'quota_lk',
         'quota_pr',
-        'id_gelombang'
+        'id_gelombang',
+        'latitude',
+        'longitude'
     ];
     
 

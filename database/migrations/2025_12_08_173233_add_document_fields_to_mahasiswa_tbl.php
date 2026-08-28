@@ -15,13 +15,13 @@ return new class extends Migration
             $table->string('link_surat_pernyataan')->nullable()->after('link_transkrip_nilai');
             $table->string('link_surat_kesiapan')->nullable()->after('link_surat_pernyataan');
             $table->string('alamat_asal')->nullable()->after('link_surat_kesiapan');
-            $table->unsignedBigInteger('id_gelombang')->nullable()->after('alamat_asal'); // Diubah menjadi nullable
-
-            $table->foreign('id_gelombang')
-                  ->references('id')
-                  ->on('gelombang_tbl')
-                  ->onDelete('set null')
-                  ->onUpdate('cascade');
+            
+            // $table->unsignedBigInteger('id_gelombang')->nullable()->after('alamat_asal'); // Diubah menjadi nullable
+            // $table->foreign('id_gelombang')
+            //       ->references('id')
+            //       ->on('gelombang_tbl')
+            //       ->onDelete('set null')
+            //       ->onUpdate('cascade');
         });
     }
 

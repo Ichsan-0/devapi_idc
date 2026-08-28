@@ -165,7 +165,7 @@ function EditKepsekPamong({ base_url, data }) {
         const newErrors = { ...errors }; // Start with the current errors
 
         if (name === null) {
-            newErrors.name = "Nama wajib diisi";
+            newErrors.name = "Nama Kepsek/Pamong wajib diisi";
         }
         if (nip === null) {
             newErrors.nip = "NIP wajib diisi";
@@ -329,7 +329,7 @@ function EditKepsekPamong({ base_url, data }) {
                     <AlertTitle>Info Pengisian</AlertTitle>
                     <ol class="!list-decimal pl-5 space-y-2">
                         <li>
-                            Setelah memasukkan nama silakan pilih jabatan yang
+                            Setelah memasukkan nama Kepsek/Pamong silakan pilih jabatan yang
                             sesuai
                         </li>
                         <li>
@@ -353,7 +353,7 @@ function EditKepsekPamong({ base_url, data }) {
                         <TextField
                             fullWidth
                             value={name}
-                            label="Nama"
+                            label="Nama Kepsek/Pamong"
                             onChange={(e) => handleNameChange(e)}
                             sx={{
                                 "& .MuiOutlinedInput-root.Mui-focused": {

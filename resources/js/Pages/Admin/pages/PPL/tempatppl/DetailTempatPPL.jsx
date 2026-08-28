@@ -97,7 +97,7 @@ export const DetailTempatPPL = ({ sekolah, pelamar, lowongan }) => {
         },
         {
             name: "nama_mahasiswa",
-            label: "Nama",
+            label: "Nama Mahasiswa",
             options: {
                 customBodyRender: (value) => <p>{value}</p>,
             },

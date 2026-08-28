@@ -39,6 +39,7 @@ const AlokasiKPM = ({}) => {
             (col) =>
                 col.type === "number" &&
                 col.key !== "no" &&
+                col.key !== "qouta" &&
                 col.key !== totalColumn
         );
 

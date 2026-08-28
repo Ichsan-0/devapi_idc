@@ -15,36 +15,36 @@ import {
 import Sidebar from "../../Components/supervisor/Sidebar/Sidebar";
 import Header from "@/Components/supervisor/Header/Header";
 
-const data = [
-    {
-        name: "15 jun",
-        pengunjung: 400,
-    },
-    {
-        name: "16 jun",
-        pengunjung: 300,
-    },
-    {
-        name: "17 jun",
-        pengunjung: 200,
-    },
-    {
-        name: "18 jun",
-        pengunjung: 278,
-    },
-    {
-        name: "19 jun",
-        pengunjung: 189,
-    },
-    {
-        name: "20 jun",
-        pengunjung: 239,
-    },
-    {
-        name: "21 jun",
-        pengunjung: 349,
-    },
-];
+// const data = [
+//     {
+//         name: "15 jun",
+//         pengunjung: 400,
+//     },
+//     {
+//         name: "16 jun",
+//         pengunjung: 300,
+//     },
+//     {
+//         name: "17 jun",
+//         pengunjung: 200,
+//     },
+//     {
+//         name: "18 jun",
+//         pengunjung: 278,
+//     },
+//     {
+//         name: "19 jun",
+//         pengunjung: 189,
+//     },
+//     {
+//         name: "20 jun",
+//         pengunjung: 239,
+//     },
+//     {
+//         name: "21 jun",
+//         pengunjung: 349,
+//     },
+// ];
 
 const Dashboard = ({ auth, data }) => {
     return (
@@ -53,7 +53,7 @@ const Dashboard = ({ auth, data }) => {
                 <Sidebar tabId={0} />
             </div>
             <div className="flex-grow ml-72">
-                <Header user={auth}></Header>
+                <Header></Header>
                 <div className="space"></div>
                 <div className="px-3">
                     <div className="flex w-full  h-full gap-y-2 flex-col">
